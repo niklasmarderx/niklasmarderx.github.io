@@ -1,0 +1,139 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const updated = 'December 2026';
+---
+
+<Layout
+  title="Now"
+  description="What Niklas Marder is working on right now."
+>
+  <section class="now container">
+    <p class="section-label">Now</p>
+    <h1>What I'm doing right now</h1>
+    <p class="updated">Last updated: {updated}</p>
+
+    <div class="now-grid">
+      <div class="now-block fade-in">
+        <h2>Building</h2>
+        <ul>
+          <li><strong>glow</strong> — my personal AI dev-tool hub, adding new commands and deepening the mind integration for semantic context injection</li>
+          <li><strong>mind</strong> — extending the MCP server, experimenting with chunked indexing for larger note collections</li>
+          <li><strong>Ember v2</strong> — rearchitecting the agent execution engine for better streaming and tool-call composition</li>
+        </ul>
+      </div>
+
+      <div class="now-block fade-in">
+        <h2>Learning</h2>
+        <ul>
+          <li>Rust async internals — diving deeper into <code>tokio</code> and custom executor design</li>
+          <li>SAP AI Core and Joule Studio — on-the-job during my time at SAP</li>
+          <li>Writing my MSc thesis on AI-assisted knowledge management</li>
+        </ul>
+      </div>
+
+      <div class="now-block fade-in">
+        <h2>Reading</h2>
+        <ul>
+          <li><em>Programming Rust</em> — Blandy & Orendorff, second pass through lifetime chapters</li>
+          <li>Anthropic research papers on agent tool use and memory</li>
+          <li>The LLM security literature (prompt injection, jailbreaks, mitigations)</li>
+        </ul>
+      </div>
+
+      <div class="now-block fade-in">
+        <h2>Living</h2>
+        <ul>
+          <li>Based in <strong>Potsdam / Berlin</strong></li>
+          <li>Working at SAP while finishing my Master's at Uni Potsdam</li>
+          <li>Building open-source tools in my spare time — mostly late evenings</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="inspired-by">Inspired by <a href="https://nownownow.com/about" target="_blank" rel="noopener">nownownow.com</a></p>
+  </section>
+</Layout>
+
+<style>
+  .now {
+    padding: 4rem 1.5rem;
+    max-width: 760px;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    margin-bottom: 0.4rem;
+  }
+
+  .updated {
+    font-size: 0.85rem;
+    color: var(--fg-subtle);
+    margin-bottom: 3rem;
+  }
+
+  .now-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+  }
+
+  .now-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+  }
+
+  .now-block h2 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+  }
+
+  .now-block ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .now-block li {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    line-height: 1.55;
+    padding-left: 1rem;
+    position: relative;
+  }
+
+  .now-block li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 0.8rem;
+  }
+
+  .now-block strong { color: var(--fg); }
+  .now-block code {
+    font-family: ui-monospace, monospace;
+    font-size: 0.85em;
+    background: var(--bg-subtle);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+  }
+
+  .inspired-by {
+    margin-top: 3rem;
+    font-size: 0.8rem;
+    color: var(--fg-subtle);
+  }
+  .inspired-by a { color: var(--fg-subtle); text-decoration: underline; }
+</style>

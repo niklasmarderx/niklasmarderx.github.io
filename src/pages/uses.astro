@@ -1,0 +1,209 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Uses"
+  description="The tools, hardware, and software Niklas Marder uses every day."
+>
+  <section class="uses container">
+    <p class="section-label">Uses</p>
+    <h1>My setup</h1>
+    <p class="subtitle">The hardware, software, and tools I use daily as a developer.</p>
+
+    <div class="uses-sections">
+
+      <div class="uses-group fade-in">
+        <h2>Hardware</h2>
+        <div class="uses-list">
+          <div class="uses-item">
+            <span class="uses-name">MacBook Pro 14" M3</span>
+            <span class="uses-desc">My daily driver. The M3 chip handles Rust compilation and running local LLMs comfortably.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Samsung 27" 4K Monitor</span>
+            <span class="uses-desc">External display for the desk setup.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Keychron K2 Pro</span>
+            <span class="uses-desc">Mechanical keyboard, Gateron Brown switches. Good balance of sound and feel for long coding sessions.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="uses-group fade-in">
+        <h2>Editor & Terminal</h2>
+        <div class="uses-list">
+          <div class="uses-item">
+            <span class="uses-name">VS Code</span>
+            <span class="uses-desc">Main editor with rust-analyzer, GitLens, and the Tokyo Night theme. Claude Code for AI assistance.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Zed</span>
+            <span class="uses-desc">For quick file edits and whenever I want something snappier than VS Code.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">WezTerm</span>
+            <span class="uses-desc">GPU-accelerated terminal. Config is Lua, which fits nicely alongside my other tooling.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Fish shell + Starship</span>
+            <span class="uses-desc">Fish for the interactive experience, Starship for a clean minimal prompt with git/rust context.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="uses-group fade-in">
+        <h2>Development Tools</h2>
+        <div class="uses-list">
+          <div class="uses-item">
+            <span class="uses-name">Claude Code</span>
+            <span class="uses-desc">My primary AI coding assistant. Runs in the terminal alongside my editor.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">glow (mine)</span>
+            <span class="uses-desc">My own CLI hub — wraps Ember, agentcron, mind, and GitHub tooling. Daily driver for research and automation.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Ollama</span>
+            <span class="uses-desc">Running local LLMs for embedding (nomic-embed-text) and offline experimentation.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Docker Desktop</span>
+            <span class="uses-desc">For containerizing services and testing deployment configs locally.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">TablePlus</span>
+            <span class="uses-desc">Database GUI. Works great for inspecting SQLite files from my mind tool during development.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="uses-group fade-in">
+        <h2>Languages & Runtimes</h2>
+        <div class="uses-list">
+          <div class="uses-item">
+            <span class="uses-name">Rust (rustup)</span>
+            <span class="uses-desc">Primary language for performance-critical tooling. cargo, clippy, and rust-analyzer are always running.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Node.js 22 (volta)</span>
+            <span class="uses-desc">For TypeScript tooling, CLI tools, and this website (Astro). Volta for version management.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">JDK 21 (temurin)</span>
+            <span class="uses-desc">For Java/Spring Boot work at SAP. SDKMAN for version management.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Python 3.12 (uv)</span>
+            <span class="uses-desc">Data analysis and ML experimentation. uv for lightning-fast dependency management.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="uses-group fade-in">
+        <h2>Apps</h2>
+        <div class="uses-list">
+          <div class="uses-item">
+            <span class="uses-name">Obsidian</span>
+            <span class="uses-desc">My note-taking system. The vault is indexed by my <em>mind</em> tool for semantic search.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Arc Browser</span>
+            <span class="uses-desc">Spaces keep work and personal browsing cleanly separated.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">Raycast</span>
+            <span class="uses-desc">Launcher, clipboard history, window management. Replaced Spotlight entirely.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">1Password</span>
+            <span class="uses-desc">Password manager and SSH key agent.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="uses-group fade-in">
+        <h2>This Website</h2>
+        <div class="uses-list">
+          <div class="uses-item">
+            <span class="uses-name">Astro</span>
+            <span class="uses-desc">Static site generator. Zero JS by default, Shiki for syntax highlighting, deployed to GitHub Pages.</span>
+          </div>
+          <div class="uses-item">
+            <span class="uses-name">GitHub Pages + Actions</span>
+            <span class="uses-desc">Free hosting, automatic deploys on push to main.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .uses {
+    padding: 4rem 1.5rem;
+    max-width: 800px;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    margin-bottom: 0.4rem;
+  }
+
+  .subtitle {
+    color: var(--fg-muted);
+    margin-bottom: 3rem;
+    font-size: 1.05rem;
+  }
+
+  .uses-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .uses-group h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--fg);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .uses-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .uses-item {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  @media (max-width: 600px) {
+    .uses-item { grid-template-columns: 1fr; gap: 0.2rem; }
+  }
+
+  .uses-name {
+    font-weight: 500;
+    color: var(--fg);
+    font-size: 0.95rem;
+  }
+
+  .uses-desc {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    line-height: 1.55;
+  }
+
+  .uses-desc em { color: var(--accent); font-style: normal; }
+</style>

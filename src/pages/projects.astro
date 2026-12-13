@@ -1,0 +1,214 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const repos = [
+  { name: 'Ember', lang: 'Rust', desc: 'AI agent framework — blazing-fast infrastructure for running and coordinating AI agents in production.', tags: ['agent', 'framework', 'async'] },
+  { name: 'rune', lang: 'Rust', desc: 'Lightweight scripting language runtime for embedding dynamic logic in Rust applications.', tags: ['language', 'runtime', 'interpreter'] },
+  { name: 'context-rs', lang: 'Rust', desc: 'Context management library for LLM applications — handles token budgets, truncation, and message windowing.', tags: ['llm', 'context', 'library'] },
+  { name: 'hotswap', lang: 'Rust', desc: 'Hot-reload library for Rust — swap out logic at runtime without restarting your process.', tags: ['hot-reload', 'plugin', 'library'] },
+  { name: 'patchwork', lang: 'Rust', desc: 'Declarative patch/diff tool for structured data. Compose and apply patches to JSON/TOML/YAML.', tags: ['diff', 'patch', 'cli'] },
+  { name: 'mind', lang: 'TypeScript', desc: 'Semantic memory tool — Ollama embeddings + SQLite, exposed as an MCP server and CLI.', tags: ['ai', 'embeddings', 'mcp'] },
+  { name: 'glow', lang: 'TypeScript', desc: 'Personal AI dev-tool hub — wraps Ember, agentcron, notemind, gh, and mind into one CLI.', tags: ['cli', 'ai', 'tooling'] },
+  { name: 'agentcron', lang: 'TypeScript', desc: 'Cron-driven AI agent scheduler — run prompts on a schedule, pipe results to actions.', tags: ['agent', 'cron', 'automation'] },
+  { name: 'notemind', lang: 'TypeScript', desc: 'Note-taking CLI with smart tagging and full-text search, backed by SQLite.', tags: ['notes', 'cli', 'sqlite'] },
+  { name: 'TypeCraft', lang: 'TypeScript', desc: 'Browser-based typing trainer with custom lessons, stats, and dark mode.', tags: ['app', 'web', 'game'] },
+  { name: 'recall', lang: 'TypeScript', desc: 'Spaced-repetition flashcard system for the terminal — learn anything from the command line.', tags: ['cli', 'learning', 'spaced-repetition'] },
+  { name: 'revscope', lang: 'TypeScript', desc: 'Code review assistant — analyses diffs and suggests improvements using LLMs.', tags: ['ai', 'code-review', 'cli'] },
+  { name: 'toolbelt', lang: 'TypeScript', desc: 'Collection of composable CLI utilities — shared utilities used across the ecosystem.', tags: ['library', 'cli', 'utilities'] },
+];
+
+async function fetchStars(name: string): Promise<number> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/niklasmarderx/${name}`, {
+      headers: { 'User-Agent': 'niklasmarderx-portfolio' },
+    });
+    if (!res.ok) return 0;
+    const d = await res.json();
+    return d.stargazers_count ?? 0;
+  } catch { return 0; }
+}
+
+const withStars = await Promise.all(
+  repos.map(async r => ({ ...r, stars: await fetchStars(r.name) }))
+);
+
+const totalStars = withStars.reduce((s, r) => s + r.stars, 0);
+const langs = [...new Set(repos.map(r => r.lang))];
+---
+
+<Layout
+  title="Projects"
+  description="All open-source projects by Niklas Marder — Rust and TypeScript libraries, CLI tools, and AI frameworks."
+>
+  <section class="projects-page container">
+    <p class="section-label">Open Source</p>
+    <h1>All Projects</h1>
+    <p class="subtitle">
+      {repos.length} repos · {totalStars} total stars — building an AI dev-tool ecosystem in Rust and TypeScript.
+    </p>
+
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="all">All</button>
+      {langs.map(l => (
+        <button class="filter-btn" data-filter={l}>{l}</button>
+      ))}
+    </div>
+
+    <div class="projects-grid" id="projects-grid">
+      {withStars.map(r => (
+        <a
+          href={`https://github.com/niklasmarderx/${r.name}`}
+          target="_blank"
+          rel="noopener"
+          class="project-card fade-in"
+          data-lang={r.lang}
+        >
+          <div class="card-top">
+            <span class="repo-name">{r.name}</span>
+            <span class={`lang-badge lang-${r.lang.toLowerCase()}`}>{r.lang}</span>
+          </div>
+          <p class="repo-desc">{r.desc}</p>
+          <div class="card-bottom">
+            <div class="repo-tags">
+              {r.tags.map(t => <span class="tag">{t}</span>)}
+            </div>
+            {r.stars > 0 && (
+              <span class="stars">★ {r.stars}</span>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const cards = document.querySelectorAll<HTMLElement>('.project-card');
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter!;
+      cards.forEach(c => {
+        c.style.display = (f === 'all' || c.dataset.lang === f) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+<style>
+  .projects-page {
+    padding: 4rem 1.5rem;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    margin-bottom: 0.4rem;
+  }
+
+  .subtitle {
+    color: var(--fg-muted);
+    margin-bottom: 2rem;
+    font-size: 1rem;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .filter-btn {
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .project-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 16px rgba(37,99,235,0.08);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .repo-name {
+    font-weight: 600;
+    font-size: 0.975rem;
+    color: var(--fg);
+  }
+
+  .lang-badge {
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 0.15rem 0.55rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+  }
+  .lang-badge.lang-rust { border-color: #ce422b40; color: #ce422b; background: #ce422b10; }
+  .lang-typescript { border-color: #3178c640; color: #3178c6; background: #3178c610; }
+
+  .repo-desc {
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+  }
+
+  .repo-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .stars {
+    font-size: 0.8rem;
+    color: var(--fg-subtle);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+</style>

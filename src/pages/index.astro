@@ -3,6 +3,31 @@ import Layout from '../layouts/Layout.astro';
 import { getCollection, render } from 'astro:content';
 import { siRust, siTypescript, siPython, siSpring, siNodedotjs, siAngular, siDocker, siGit, siLinux } from 'simple-icons';
 
+// GitHub contribution graph
+let contributions: { date: string; count: number; level: number }[] = [];
+let totalContributions = 0;
+try {
+  const res = await fetch('https://github-contributions-api.jogruber.de/v4/niklasmarderx?y=last');
+  if (res.ok) {
+    const data = await res.json();
+    contributions = data.contributions ?? [];
+    totalContributions = data.total?.lastYear ?? 0;
+  }
+} catch {}
+
+// Group into weeks (columns)
+const weeks: (typeof contributions[0] | null)[][] = [];
+if (contributions.length) {
+  // Pad start to Monday
+  const firstDay = new Date(contributions[0].date).getDay(); // 0=Sun
+  const padStart = firstDay === 0 ? 6 : firstDay - 1; // pad to Mon
+  const padded: (typeof contributions[0] | null)[] = [...Array(padStart).fill(null), ...contributions];
+  for (let i = 0; i < padded.length; i += 7) {
+    weeks.push(padded.slice(i, i + 7));
+  }
+}
+
+
 const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
@@ -211,7 +236,7 @@ const experience = [
   </section>
 
   <!-- Featured Projects -->
-  <section class="featured container" id="projects">
+  <section class="featured container fade-in" id="projects">
     <p class="section-label">Featured</p>
     <div class="featured-grid">
       {
@@ -250,7 +275,7 @@ const experience = [
   </section>
 
   <!-- More Projects -->
-  <section class="more-projects container">
+  <section class="more-projects container fade-in">
     <p class="section-label">More Projects</p>
     <div class="projects-grid">
       {
@@ -281,7 +306,7 @@ const experience = [
   </section>
 
   <!-- Tech Stack -->
-  <section class="stack container">
+  <section class="stack container fade-in">
     <p class="section-label">Tech Stack</p>
     <div class="stack-grid">
       <div class="stack-group">
@@ -338,8 +363,36 @@ const experience = [
     </div>
   </section>
 
+  <!-- GitHub Contributions -->
+  {contributions.length > 0 && (
+    <section class="contributions container fade-in">
+      <p class="section-label">GitHub Activity</p>
+      <div class="contrib-header">
+        <span class="contrib-total">{totalContributions} contributions in the last year</span>
+        <a href="https://github.com/niklasmarderx" target="_blank" rel="noopener" class="contrib-link">View on GitHub ↗</a>
+      </div>
+      <div class="contrib-grid">
+        {weeks.map(week => (
+          <div class="contrib-col">
+            {week.map(day => (
+              <div
+                class={`contrib-cell level-${day?.level ?? 0}`}
+                title={day ? `${day.date}: ${day.count} contributions` : ''}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div class="contrib-legend">
+        <span>Less</span>
+        {[0,1,2,3,4].map(l => <div class={`contrib-cell level-${l}`} />)}
+        <span>More</span>
+      </div>
+    </section>
+  )}
+
   <!-- Experience -->
-  <section class="experience container">
+  <section class="experience container fade-in">
     <p class="section-label">Experience &amp; Education</p>
     <div class="timeline">
       {
@@ -362,7 +415,7 @@ const experience = [
   <!-- Writing -->
   {
     postsWithMeta.length > 0 && (
-      <section class="writing container">
+      <section class="writing container fade-in">
         <div class="writing-header">
           <p class="section-label">Writing</p>
           <a href="/blog" class="view-all">All posts →</a>
@@ -937,6 +990,61 @@ const experience = [
 
   .terminal-output .ok { color: #28c840; }
   .terminal-output .num { color: #3b82f6; }
+  /* Contribution Graph */
+  .contributions { padding: 3.5rem 1.5rem; border-top: 1px solid var(--border); }
+
+  .contrib-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .contrib-total { font-size: 0.9rem; color: var(--fg-muted); }
+  .contrib-link { font-size: 0.85rem; color: var(--accent); text-decoration: none; }
+  .contrib-link:hover { text-decoration: underline; }
+
+  .contrib-grid {
+    display: flex;
+    gap: 3px;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  .contrib-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .contrib-cell {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .level-0 { background: var(--bg-subtle); }
+  .level-1 { background: #0e4429; }
+  .level-2 { background: #006d32; }
+  .level-3 { background: #26a641; }
+  .level-4 { background: #39d353; }
+
+  [data-theme='light'] .level-1 { background: #9be9a8; }
+  [data-theme='light'] .level-2 { background: #40c463; }
+  [data-theme='light'] .level-3 { background: #30a14e; }
+  [data-theme='light'] .level-4 { background: #216e39; }
+
+  .contrib-legend {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 0.5rem;
+    justify-content: flex-end;
+  }
+  .contrib-legend span { font-size: 0.72rem; color: var(--fg-subtle); margin: 0 0.25rem; }
+  .contrib-legend .contrib-cell { width: 10px; height: 10px; }
 </style>
 
 <script>

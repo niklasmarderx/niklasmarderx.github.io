@@ -9,6 +9,8 @@ function readingTime(body: string): number {
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
+
+const allTags = [...new Set(posts.flatMap(p => p.data.tags ?? []))].sort();
 ---
 
 <Layout title="Blog" description="Writing on Rust, AI agents, developer tooling, and software engineering.">
@@ -18,66 +20,91 @@ const posts = (await getCollection('blog')).sort(
       <p class="page-subtitle">Thoughts on Rust, AI agents, developer tooling, and software engineering.</p>
     </div>
 
-    {
-      posts.length === 0 ? (
-        <p class="empty">No posts yet — check back soon.</p>
-      ) : (
-        <div class="post-list">
-          {posts.map((post) => (
-            <a href={`/blog/${post.id}`} class="post-item">
-              <div class="post-meta">
-                <time datetime={post.data.pubDate.toISOString()}>
-                  {post.data.pubDate.toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
-                </time>
-                <span class="read-time">{readingTime(post.body ?? '')} min read</span>
-                {post.data.tags?.map((tag) => <span class="tag">{tag}</span>)}
-              </div>
-              <p class="post-title">{post.data.title}</p>
-              <p class="post-desc">{post.data.description}</p>
-            </a>
-          ))}
-        </div>
-      )
-    }
+    <div class="filter-row">
+      <button class="filter-btn active" data-tag="all">All</button>
+      {allTags.map(tag => (
+        <button class="filter-btn" data-tag={tag}>{tag}</button>
+      ))}
+    </div>
+
+    {posts.length === 0 ? (
+      <p class="empty">No posts yet — check back soon.</p>
+    ) : (
+      <div class="post-list" id="post-list">
+        {posts.map((post) => (
+          <a href={`/blog/${post.id}`} class="post-item" data-tags={(post.data.tags ?? []).join(',')}>
+            <div class="post-meta">
+              <time datetime={post.data.pubDate.toISOString()}>
+                {post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </time>
+              <span class="read-time">{readingTime(post.body ?? '')} min read</span>
+              {post.data.tags?.map((tag) => <span class="tag">{tag}</span>)}
+            </div>
+            <p class="post-title">{post.data.title}</p>
+            <p class="post-desc">{post.data.description}</p>
+          </a>
+        ))}
+      </div>
+    )}
   </section>
 </Layout>
 
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const items = document.querySelectorAll<HTMLElement>('.post-item');
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tag = btn.dataset.tag!;
+      items.forEach(item => {
+        const tags = item.dataset.tags?.split(',') ?? [];
+        item.style.display = (tag === 'all' || tags.includes(tag)) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
 <style>
-  .page {
-    padding: 3.5rem 1.5rem;
-  }
+  .page { padding: 3.5rem 1.5rem; }
 
   .page-header {
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
     border-bottom: 1px solid var(--border);
     padding-bottom: 2rem;
   }
-
   .page-header h1 {
     font-size: 2rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     margin-bottom: 0.5rem;
   }
+  .page-subtitle { color: var(--fg-muted); font-size: 0.975rem; }
 
-  .page-subtitle {
-    color: var(--fg-muted);
-    font-size: 0.975rem;
-  }
-
-  .empty {
-    color: var(--fg-muted);
-    font-size: 0.975rem;
-  }
-
-  .post-list {
+  .filter-row {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.75rem;
   }
+
+  .filter-btn {
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--fg-muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .empty { color: var(--fg-muted); font-size: 0.975rem; }
+  .post-list { display: flex; flex-direction: column; }
 
   .post-item {
     display: block;
@@ -87,10 +114,7 @@ const posts = (await getCollection('blog')).sort(
     color: var(--fg);
     transition: opacity 0.15s;
   }
-
-  .post-item:hover {
-    opacity: 0.7;
-  }
+  .post-item:hover { opacity: 0.7; }
 
   .post-meta {
     display: flex;
@@ -99,12 +123,7 @@ const posts = (await getCollection('blog')).sort(
     gap: 0.5rem;
     margin-bottom: 0.4rem;
   }
-
-  .post-meta time {
-    font-size: 0.8rem;
-    color: var(--fg-subtle);
-  }
-
+  .post-meta time { font-size: 0.8rem; color: var(--fg-subtle); }
   .read-time {
     font-size: 0.72rem;
     color: var(--fg-subtle);
@@ -112,18 +131,6 @@ const posts = (await getCollection('blog')).sort(
     border: 1px solid var(--border);
     border-radius: 100px;
   }
-
-  .post-title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 0.35rem;
-    letter-spacing: -0.01em;
-  }
-
-  .post-desc {
-    font-size: 0.9rem;
-    color: var(--fg-muted);
-    line-height: 1.6;
-    max-width: 580px;
-  }
+  .post-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; letter-spacing: -0.01em; }
+  .post-desc { font-size: 0.9rem; color: var(--fg-muted); line-height: 1.6; max-width: 580px; }
 </style>
