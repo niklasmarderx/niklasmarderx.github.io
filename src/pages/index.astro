@@ -177,9 +177,8 @@ const experience = [
   <section class="hero container">
     <div class="hero-top">
       <div class="hero-text">
-        <p class="hero-greeting">Hi, I'm</p>
         <h1 class="hero-name">Niklas Marder.</h1>
-        <p class="hero-roles"><span class="role-cursor">›</span> <span id="hero-role"></span><span class="role-blink">|</span></p>
+        <p class="hero-subtitle">Software Engineer at SAP · MSc at Uni Potsdam</p>
         <p class="hero-desc">
           I build an AI dev-tool ecosystem — agent frameworks, semantic memory, and the CLI tooling
           that connects them. Most of my work is in Rust, though I reach for TypeScript when building
@@ -204,7 +203,7 @@ const experience = [
     </div>
     <div class="hero-stats">
       <div class="stat">
-        <span class="stat-value" data-count="10" data-suffix="+">10+</span>
+        <span class="stat-value">10+</span>
         <span class="stat-label">open-source projects</span>
       </div>
       <div class="stat-sep"></div>
@@ -219,21 +218,6 @@ const experience = [
       </div>
     </div>
 
-    <div class="terminal" aria-hidden="true">
-      <div class="terminal-bar">
-        <span class="dot dot-red"></span>
-        <span class="dot dot-yellow"></span>
-        <span class="dot dot-green"></span>
-        <span class="terminal-title">zsh</span>
-      </div>
-      <div class="terminal-body">
-        <div class="terminal-line">
-          <span class="prompt">~</span>
-          <span class="cmd" id="terminal-cmd"></span><span class="cursor">▌</span>
-        </div>
-        <div class="terminal-output" id="terminal-output"></div>
-      </div>
-    </div>
   </section>
 
   <!-- Featured Projects -->
@@ -481,24 +465,6 @@ const experience = [
     .hero-photo { width: 110px; height: 110px; }
   }
 
-  .hero-roles {
-    font-size: 0.95rem;
-    color: var(--fg-muted);
-    margin-bottom: 1.1rem;
-    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
-    min-height: 1.5em;
-  }
-  .role-cursor { color: var(--accent); }
-  .role-blink {
-    color: var(--accent);
-    animation: blink 1s step-end infinite;
-  }
-
-  .hero-greeting {
-    font-size: 1rem;
-    color: var(--fg-muted);
-    margin-bottom: 0.4rem;
-  }
 
   .hero-name {
     font-size: clamp(2.75rem, 7vw, 4.25rem);
@@ -506,7 +472,15 @@ const experience = [
     letter-spacing: -0.04em;
     line-height: 1.05;
     color: var(--fg);
+    margin-bottom: 0.6rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
     margin-bottom: 1.25rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
   }
 
   .hero-desc {
@@ -585,7 +559,6 @@ const experience = [
     gap: 0.75rem;
     padding: 1.5rem;
     border: 1px solid var(--border);
-    border-top: 3px solid var(--accent);
     border-radius: var(--radius);
     background: var(--bg-card);
     color: var(--fg);
@@ -926,84 +899,6 @@ const experience = [
     flex-shrink: 0;
   }
 
-  /* Terminal */
-  .terminal {
-    margin-top: 2.5rem;
-    background: #1a1a1e;
-    border-radius: 10px;
-    overflow: hidden;
-    width: 100%;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
-    font-size: 0.82rem;
-  }
-
-  .terminal-bar {
-    background: #2a2a2e;
-    padding: 0.6rem 0.9rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-  }
-  .dot-red { background: #ff5f57; }
-  .dot-yellow { background: #febc2e; }
-  .dot-green { background: #28c840; }
-
-  .terminal-title {
-    margin-left: auto;
-    font-size: 0.72rem;
-    color: #666;
-    margin-right: auto;
-    transform: translateX(-10px);
-  }
-
-  .terminal-body {
-    padding: 0.9rem 1rem 1.1rem;
-    min-height: 90px;
-  }
-
-  .terminal-line {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: #e0e0e4;
-    line-height: 1.6;
-  }
-
-  .prompt {
-    color: #3b82f6;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .cmd { color: #e0e0e4; }
-
-  .cursor {
-    color: #3b82f6;
-    animation: blink 1s step-end infinite;
-    line-height: 1;
-  }
-
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
-
-  .terminal-output {
-    margin-top: 0.3rem;
-    color: #9898a4;
-    line-height: 1.6;
-    min-height: 1.6em;
-  }
-
-  .terminal-output .ok { color: #28c840; }
-  .terminal-output .num { color: #3b82f6; }
   /* Contribution Graph */
   .contributions { padding: 3.5rem 1.5rem; border-top: 1px solid var(--border); }
 
@@ -1060,113 +955,3 @@ const experience = [
   .contrib-legend span { font-size: 0.72rem; color: var(--fg-subtle); margin: 0 0.25rem; }
   .contrib-legend .contrib-cell { width: 10px; height: 10px; }
 </style>
-
-<script>
-  const sequences = [
-    {
-      cmd: 'glow research "Wasm runtime options"',
-      output: ['Searching notes... <span class="num">3</span> relevant entries found', '→ Generating summary with Ember...'],
-    },
-    {
-      cmd: 'mind search "SAP BTP deployment"',
-      output: ['<span class="ok">✓</span> 2 results  <span class="num">0.84</span> similarity'],
-    },
-    {
-      cmd: 'glow review --file src/main.rs',
-      output: ['<span class="ok">✓</span> No critical issues  <span class="num">2</span> suggestions'],
-    },
-  ];
-
-  let seqIdx = 0;
-  let __gen = 0; // generation counter — incremented on every page-load, cancels old loops
-
-  function sleep(ms: number) { return new Promise<void>(r => setTimeout(r, ms)); }
-
-  async function typeText(el: HTMLElement, text: string, speed = 42) {
-    el.textContent = '';
-    for (const ch of text) { el.textContent += ch; await sleep(speed); }
-  }
-
-  async function runSequence(gen: number) {
-    const cmdEl = document.getElementById('terminal-cmd') as HTMLElement;
-    const outEl = document.getElementById('terminal-output') as HTMLElement;
-    if (!cmdEl || !outEl) return;
-    while (__gen === gen) {
-      const { cmd, output } = sequences[seqIdx % sequences.length]; seqIdx++;
-      outEl.innerHTML = '';
-      await typeText(cmdEl, cmd, 38);
-      if (__gen !== gen) break;
-      await sleep(350);
-      for (const line of output) {
-        if (__gen !== gen) break;
-        const p = document.createElement('div'); p.innerHTML = line; outEl.appendChild(p); await sleep(300);
-      }
-      if (__gen !== gen) break;
-      await sleep(2800);
-      for (let i = cmdEl.textContent!.length; i >= 0; i--) {
-        if (__gen !== gen) break;
-        cmdEl.textContent = cmdEl.textContent!.slice(0, i); await sleep(18);
-      }
-      outEl.innerHTML = '';
-      await sleep(400);
-    }
-  }
-
-  const roles = [
-    'Software Engineer @ SAP',
-    'Building AI tools in Rust',
-    'MSc Student @ Uni Potsdam',
-    'Open source contributor',
-  ];
-
-  async function runTypewriter(gen: number) {
-    const roleEl = document.getElementById('hero-role');
-    if (!roleEl) return;
-    roleEl.textContent = '';
-    let ri = 0;
-    while (__gen === gen) {
-      const r = roles[ri % roles.length]; ri++;
-      for (const ch of r) {
-        if (__gen !== gen) return;
-        roleEl.textContent += ch; await sleep(55);
-      }
-      await sleep(2200);
-      while (roleEl.textContent!.length && __gen === gen) {
-        roleEl.textContent = roleEl.textContent!.slice(0, -1); await sleep(28);
-      }
-      await sleep(400);
-    }
-  }
-
-  document.addEventListener('astro:page-load', () => {
-    __gen++;
-    const gen = __gen;
-    if (document.getElementById('terminal-cmd')) runSequence(gen);
-    if (document.getElementById('hero-role')) runTypewriter(gen);
-
-    // Animated counters
-    const counters = document.querySelectorAll<HTMLElement>('[data-count]');
-    if (counters.length) {
-      const obs = new IntersectionObserver(entries => {
-        entries.forEach(el => {
-          if (!el.isIntersecting) return;
-          obs.unobserve(el.target);
-          const target = parseInt((el.target as HTMLElement).dataset.count!);
-          const suffix = (el.target as HTMLElement).dataset.suffix ?? '';
-          const label = (el.target as HTMLElement).dataset.label ?? '';
-          const dur = 1200;
-          const start = performance.now();
-          function tick(now: number) {
-            const p = Math.min((now - start) / dur, 1);
-            const eased = 1 - Math.pow(1 - p, 3);
-            const val = Math.round(eased * target);
-            el.target.textContent = label ? `${val} ${label}` : `${val}${suffix}`;
-            if (p < 1) requestAnimationFrame(tick);
-          }
-          requestAnimationFrame(tick);
-        });
-      }, { threshold: 0.5 });
-      counters.forEach(c => obs.observe(c));
-    }
-  });
-</script>
