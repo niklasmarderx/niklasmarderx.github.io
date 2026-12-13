@@ -195,12 +195,15 @@ const ogImageURL = new URL(ogImage, Astro.site);
         modal.classList.add('open');
         if (!__pf) {
           const pfUrl = location.origin + '/pagefind/pagefind-ui.js';
-          const { PagefindUI } = await (import as any)(/* @vite-ignore */ pfUrl);
-          __pf = new PagefindUI({ element: '#pagefind-search', showImages: false });
+          await new Promise<void>(resolve => {
+            import(/* @vite-ignore */ pfUrl as any).then(({ PagefindUI }: any) => {
+              __pf = new PagefindUI({ element: '#pagefind-search', showImages: false });
+              resolve();
+            });
+          });
           await new Promise(r => setTimeout(r, 80));
         }
-        const input = modal.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type=search], input[type=text]');
-        input?.focus();
+        modal.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type=search], input')?.focus();
       }
       function closeSearch() { document.getElementById('search-modal')?.classList.remove('open'); }
 
