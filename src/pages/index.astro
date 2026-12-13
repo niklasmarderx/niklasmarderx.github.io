@@ -6,42 +6,64 @@ const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
 
-const projects = [
+const projectGroups = [
   {
-    name: 'Ember',
-    description: 'Blazing-fast AI agent framework written in Rust. Simple, fast, and extensible.',
-    lang: 'Rust',
-    stars: 3,
-    url: 'https://github.com/niklasmarderx/Ember',
-    homepage: 'https://niklasmarderx.github.io/Ember/',
-    tags: ['ai', 'agent', 'rust'],
+    label: 'AI Agents & Infrastructure',
+    projects: [
+      {
+        name: 'Ember',
+        description: 'Blazing-fast AI agent framework written in Rust. Infrastructure layer for running and coordinating AI agents in production.',
+        lang: 'Rust',
+        stars: 3,
+        url: 'https://github.com/niklasmarderx/Ember',
+        tags: ['ai', 'agent'],
+      },
+      {
+        name: 'rune',
+        description: 'High-performance AI coding agent CLI built entirely in Rust — independent, ground-up agentic harness for Claude.',
+        lang: 'Rust',
+        stars: 2,
+        url: 'https://github.com/niklasmarderx/rune',
+        tags: ['ai', 'cli'],
+      },
+    ],
   },
   {
-    name: 'rune',
-    description:
-      'High-performance AI coding agent CLI built entirely in Rust, designed for speed, safety, and extensibility.',
-    lang: 'Rust',
-    stars: 2,
-    url: 'https://github.com/niklasmarderx/rune',
-    homepage: 'https://niklasmarderx.github.io/rune/',
-    tags: ['ai', 'cli', 'rust'],
-  },
-  {
-    name: 'hotswap',
-    description: 'Zero-downtime config & env reloader — watch files, validate, and signal processes.',
-    lang: 'Rust',
-    stars: 1,
-    url: 'https://github.com/niklasmarderx/hotswap',
-    tags: ['cli', 'devtools', 'rust'],
-  },
-  {
-    name: 'TypeCraft',
-    description:
-      'Typing trainer for programmers with Code Playground, Git/Vim/Regex training, gamification, and PWA support.',
-    lang: 'TypeScript',
-    stars: 1,
-    url: 'https://github.com/niklasmarderx/TypeCraft',
-    tags: ['typescript', 'pwa', 'learning'],
+    label: 'Developer Tooling',
+    projects: [
+      {
+        name: 'glow',
+        description: 'CLI hub connecting the whole AI ecosystem — research, PR review, notes, semantic memory, and more from one command.',
+        lang: 'TypeScript',
+        stars: 0,
+        url: 'https://github.com/niklasmarderx/glow',
+        tags: ['cli', 'ai'],
+      },
+      {
+        name: 'mind',
+        description: 'Local semantic memory for AI tools. Indexes notes with Ollama embeddings, searches by meaning, exposes an MCP server.',
+        lang: 'TypeScript',
+        stars: 0,
+        url: 'https://github.com/niklasmarderx/mind',
+        tags: ['ai', 'mcp'],
+      },
+      {
+        name: 'context-rs',
+        description: 'Rust crate that splits codebases into LLM-friendly context windows so large repositories fit cleanly into model context.',
+        lang: 'Rust',
+        stars: 0,
+        url: 'https://github.com/niklasmarderx/context-rs',
+        tags: ['rust', 'llm'],
+      },
+      {
+        name: 'TypeCraft',
+        description: 'Typing trainer for programmers with Code Playground, Git/Vim/Regex training, gamification, and PWA support.',
+        lang: 'TypeScript',
+        stars: 1,
+        url: 'https://github.com/niklasmarderx/TypeCraft',
+        tags: ['typescript', 'pwa'],
+      },
+    ],
   },
 ];
 ---
@@ -53,7 +75,7 @@ const projects = [
     <h1 class="hero-name">Niklas Marder.</h1>
     <p class="hero-subtitle">
       Software Engineer at SAP · MSc Student at Uni Potsdam<br />
-      Building AI agents & developer tools in Rust and TypeScript.
+      Building an AI dev-tool ecosystem in Rust and TypeScript.
     </p>
     <div class="hero-actions">
       <a href="/#projects" class="btn btn-primary">View Projects</a>
@@ -81,9 +103,9 @@ const projects = [
     <p class="section-label">About</p>
     <p class="about-text">
       I'm a software engineer working at SAP and currently pursuing my Master's in Computer Science
-      at the University of Potsdam. I'm interested in building things at the intersection of AI and
-      developer tooling — from agent frameworks to CLI utilities. Most of my open-source work is in
-      Rust, though I reach for TypeScript when building for the web.
+      at the University of Potsdam. I build things at the intersection of AI and developer tooling —
+      agent frameworks, semantic memory systems, CLI utilities, and the glue that connects them.
+      Most of my open-source work is in Rust, though I reach for TypeScript when building for the web.
     </p>
     <p class="about-text">
       My thesis investigates <em>Process Coherence as an evaluation criterion for Enterprise
@@ -95,36 +117,37 @@ const projects = [
   <!-- Projects -->
   <section class="projects container" id="projects">
     <p class="section-label">Projects</p>
-    <div class="projects-grid">
-      {
-        projects.map((p) => (
-          <a href={p.url} target="_blank" rel="noopener" class="project-card">
-            <div class="project-header">
-              <span class="project-name">{p.name}</span>
-              <span class="project-stars">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                </svg>
-                {p.stars}
-              </span>
-            </div>
-            <p class="project-desc">{p.description}</p>
-            <div class="project-footer">
-              <span class="tag">{p.lang}</span>
-              {p.tags.slice(0, 2).map((t) => (
-                <span class="tag">{t}</span>
-              ))}
-            </div>
-          </a>
-        ))
-      }
-    </div>
+    {
+      projectGroups.map((group) => (
+        <div class="project-group">
+          <p class="project-group-label">{group.label}</p>
+          <div class="projects-grid">
+            {group.projects.map((p) => (
+              <a href={p.url} target="_blank" rel="noopener" class="project-card">
+                <div class="project-header">
+                  <span class="project-name">{p.name}</span>
+                  {p.stars > 0 && (
+                    <span class="project-stars">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                      </svg>
+                      {p.stars}
+                    </span>
+                  )}
+                </div>
+                <p class="project-desc">{p.description}</p>
+                <div class="project-footer">
+                  <span class="tag">{p.lang}</span>
+                  {p.tags.slice(0, 2).map((t) => (
+                    <span class="tag">{t}</span>
+                  ))}
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))
+    }
   </section>
 
   <!-- Writing -->
@@ -212,6 +235,23 @@ const projects = [
   .projects {
     padding: 3.5rem 1.5rem;
     border-bottom: 1px solid var(--border);
+  }
+
+  .project-group {
+    margin-bottom: 2rem;
+  }
+
+  .project-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .project-group-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fg-subtle);
+    margin-bottom: 0.75rem;
   }
 
   .projects-grid {
