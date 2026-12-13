@@ -3,50 +3,172 @@ import Layout from '../../layouts/Layout.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
+  const posts = (await getCollection('blog'))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  return posts.map((post, idx) => ({
     params: { id: post.id },
-    props: { post },
+    props: {
+      post,
+      prev: posts[idx + 1] ?? null,
+      next: posts[idx - 1] ?? null,
+    },
   }));
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
 const readMins = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).length / 200));
+const pageUrl = new URL(`/blog/${post.id}`, Astro.site).toString();
+const tocHeadings = headings.filter(h => h.depth <= 3);
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
-  <!-- Reading progress bar -->
   <div class="progress-bar" id="progress-bar"></div>
 
-  <article class="container page">
-    <header class="post-header">
-      <div class="post-meta">
-        <time datetime={post.data.pubDate.toISOString()}>
-          {post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-        </time>
-        <span class="read-time">{readMins} min read</span>
-        {post.data.tags?.map((tag) => <span class="tag">{tag}</span>)}
+  <div class="post-wrap">
+    <article class="post-main">
+      <header class="post-header">
+        <div class="post-meta">
+          <time datetime={post.data.pubDate.toISOString()}>
+            {post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+          </time>
+          <span class="read-time">{readMins} min read</span>
+          {post.data.tags?.map((tag) => <span class="tag">{tag}</span>)}
+        </div>
+        <h1>{post.data.title}</h1>
+        <p class="post-desc">{post.data.description}</p>
+      </header>
+
+      <div class="prose">
+        <Content />
       </div>
-      <h1>{post.data.title}</h1>
-      <p class="post-desc">{post.data.description}</p>
-    </header>
 
-    <div class="prose">
-      <Content />
-    </div>
+      <!-- Share row -->
+      <div class="share-row">
+        <span class="share-label">Share</span>
+        <a
+          href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(post.data.title)}`}
+          target="_blank" rel="noopener" class="share-btn">Twitter / X</a>
+        <a
+          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}`}
+          target="_blank" rel="noopener" class="share-btn">LinkedIn</a>
+        <button class="share-btn" id="copy-link-btn">Copy link</button>
+      </div>
 
-    <footer class="post-footer">
-      <a href="/blog">← Back to all posts</a>
-    </footer>
-  </article>
+      <!-- Prev / Next -->
+      {(prev || next) && (
+        <nav class="post-nav" aria-label="Post navigation">
+          <div class="post-nav-slot">
+            {prev && (
+              <a href={`/blog/${prev.id}`} class="post-nav-link prev">
+                <span class="nav-dir">← Older post</span>
+                <span class="nav-title">{prev.data.title}</span>
+              </a>
+            )}
+          </div>
+          <div class="post-nav-slot right">
+            {next && (
+              <a href={`/blog/${next.id}`} class="post-nav-link next">
+                <span class="nav-dir">Newer post →</span>
+                <span class="nav-title">{next.data.title}</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
+
+      <footer class="post-footer">
+        <a href="/blog">← All posts</a>
+      </footer>
+    </article>
+
+    {tocHeadings.length > 2 && (
+      <aside class="toc" aria-label="Table of contents">
+        <p class="toc-label">Contents</p>
+        <nav class="toc-nav">
+          {tocHeadings.map(h => (
+            <a href={`#${h.slug}`} class={`toc-link toc-h${h.depth}`}>{h.text}</a>
+          ))}
+        </nav>
+      </aside>
+    )}
+  </div>
+
+  <!-- Giscus comments — visit giscus.app to get your repo-id and category-id, then uncomment -->
+  <!--
+  <div class="giscus-wrap">
+    <script is:inline src="https://giscus.app/client.js"
+      data-repo="niklasmarderx/niklasmarderx.github.io"
+      data-repo-id="YOUR_REPO_ID"
+      data-category="Announcements"
+      data-category-id="YOUR_CATEGORY_ID"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </div>
+  -->
 </Layout>
 
 <style>
-  .page {
+  .post-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
     padding: 3.5rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 3.5rem;
+    align-items: start;
   }
 
+  @media (max-width: 920px) {
+    .post-wrap { grid-template-columns: 1fr; }
+    .toc { display: none; }
+  }
+
+  /* TOC */
+  .toc {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+
+  .toc-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-subtle);
+    margin-bottom: 0.75rem;
+  }
+
+  .toc-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .toc-link {
+    font-size: 0.82rem;
+    color: var(--fg-muted);
+    text-decoration: none;
+    padding: 0.25rem 0;
+    line-height: 1.4;
+    border-left: 2px solid transparent;
+    padding-left: 0.75rem;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .toc-link:hover, .toc-link.active { color: var(--accent); border-left-color: var(--accent); }
+  .toc-h3 { padding-left: 1.5rem; }
+
+  /* Article */
   .post-header {
     margin-bottom: 3rem;
     padding-bottom: 2rem;
@@ -89,7 +211,7 @@ const readMins = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).len
     max-width: 580px;
   }
 
-  /* Prose styles */
+  /* Prose */
   .prose {
     font-size: 1rem;
     line-height: 1.8;
@@ -131,9 +253,9 @@ const readMins = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).len
     margin: 1.5rem 0;
     border: 1px solid var(--border);
     font-size: 0.875rem;
+    position: relative;
   }
 
-  /* Shiki dual-theme: show correct block per active theme */
   .prose :global(.astro-code.github-light) { display: block; }
   .prose :global(.astro-code.github-dark)  { display: none;  }
   :global([data-theme='dark']) .prose :global(.astro-code.github-light) { display: none;  }
@@ -170,35 +292,7 @@ const readMins = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).len
     margin: 2.5rem 0;
   }
 
-  .post-footer {
-    margin-top: 3rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .post-footer a {
-    font-size: 0.9rem;
-    color: var(--fg-muted);
-  }
-
-  .post-footer a:hover {
-    color: var(--fg);
-  }
-
-  /* Reading progress */
-  .progress-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 3px;
-    width: 0%;
-    background: var(--accent);
-    z-index: 999;
-    transition: width 0.1s linear;
-  }
-
-  /* Code copy button */
-  .prose :global(pre) { position: relative; }
+  /* Copy button */
   .prose :global(.copy-btn) {
     position: absolute;
     top: 0.6rem;
@@ -216,6 +310,115 @@ const readMins = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).len
   }
   .prose :global(pre:hover .copy-btn) { opacity: 1; }
   .prose :global(.copy-btn.copied) { color: #28c840; border-color: #28c840; }
+
+  /* Share row */
+  .share-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .share-label {
+    font-size: 0.8rem;
+    color: var(--fg-subtle);
+    font-weight: 500;
+    margin-right: 0.25rem;
+  }
+
+  .share-btn {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.82rem;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    background: transparent;
+    color: var(--fg-muted);
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .share-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .share-btn.copied { border-color: #28c840; color: #28c840; }
+
+  /* Prev / Next */
+  .post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 540px) {
+    .post-nav { grid-template-columns: 1fr; }
+  }
+
+  .post-nav-slot { display: flex; }
+  .post-nav-slot.right { justify-content: flex-end; }
+
+  .post-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+    max-width: 240px;
+  }
+  .post-nav-link:hover { border-color: var(--accent); background: var(--bg-card); }
+  .post-nav-link.next { text-align: right; }
+
+  .nav-dir {
+    font-size: 0.75rem;
+    color: var(--fg-subtle);
+  }
+
+  .nav-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--fg);
+    line-height: 1.4;
+  }
+
+  /* Post footer */
+  .post-footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .post-footer a {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+  }
+
+  .post-footer a:hover { color: var(--fg); }
+
+  /* Reading progress */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: var(--accent);
+    z-index: 999;
+    transition: width 0.1s linear;
+  }
+
+  /* Giscus */
+  .giscus-wrap {
+    max-width: 760px;
+    margin: 0 auto 4rem;
+    padding: 0 1.5rem;
+  }
 </style>
 
 <script>
@@ -243,4 +446,30 @@ const readMins = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).len
     });
     pre.appendChild(btn);
   });
+
+  // Share: copy link
+  const copyBtn = document.getElementById('copy-link-btn');
+  copyBtn?.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(location.href);
+    copyBtn.textContent = 'Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => { copyBtn.textContent = 'Copy link'; copyBtn.classList.remove('copied'); }, 2000);
+  });
+
+  // TOC: highlight active heading
+  const tocLinks = document.querySelectorAll<HTMLAnchorElement>('.toc-link');
+  if (tocLinks.length) {
+    const headingEls = Array.from(document.querySelectorAll<HTMLElement>('.prose h2, .prose h3'));
+    const setActive = () => {
+      let active = headingEls[0];
+      for (const h of headingEls) {
+        if (h.getBoundingClientRect().top < 120) active = h;
+      }
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === `#${active?.id}`);
+      });
+    };
+    window.addEventListener('scroll', setActive, { passive: true });
+    setActive();
+  }
 </script>

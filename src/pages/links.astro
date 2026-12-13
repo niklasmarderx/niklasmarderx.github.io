@@ -1,0 +1,149 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const links = [
+  {
+    cat: 'Blogs & People',
+    items: [
+      { name: 'Xe Iaso', url: 'https://xeiaso.net', desc: 'Systems programming, AI, and infrastructure with great writing.' },
+      { name: 'Thorsten Ball', url: 'https://thorstenball.com', desc: 'Writing interpreters in Go — inspired a lot of my language tooling.' },
+      { name: 'Julia Evans', url: 'https://jvns.ca', desc: 'Systems concepts explained in a friendly, accessible way.' },
+      { name: 'Hillel Wayne', url: 'https://www.hillelwayne.com', desc: 'Software correctness, formal methods, and CS history.' },
+      { name: 'Without Boats', url: 'https://without.boats', desc: 'Deep dives into Rust async and language design.' },
+      { name: 'Matklad', url: 'https://matklad.github.io', desc: 'Rust internals, language servers, and software architecture.' },
+    ],
+  },
+  {
+    cat: 'Rust',
+    items: [
+      { name: 'The Rust Programming Language', url: 'https://doc.rust-lang.org/book/', desc: 'The book. Still the best starting point.' },
+      { name: 'Rust by Example', url: 'https://doc.rust-lang.org/rust-by-example/', desc: 'Runnable examples for every concept.' },
+      { name: 'Rustonomicon', url: 'https://doc.rust-lang.org/nomicon/', desc: 'The dark arts of unsafe Rust.' },
+      { name: 'Jon Gjengset on YouTube', url: 'https://www.youtube.com/@jonhoo', desc: 'Live-coding advanced Rust — the best way to learn async and internals.' },
+    ],
+  },
+  {
+    cat: 'AI & Dev Tools',
+    items: [
+      { name: 'Anthropic Docs', url: 'https://docs.anthropic.com', desc: 'Claude API, MCP, and agent SDK documentation.' },
+      { name: 'Simon Willison\'s Blog', url: 'https://simonwillison.net', desc: 'The most consistent AI/LLM writing on the internet.' },
+      { name: 'Latent Space', url: 'https://www.latent.space', desc: 'AI research podcast and newsletter, good depth.' },
+      { name: 'nownownow.com', url: 'https://nownownow.com', desc: 'The /now page movement — inspired this site\'s /now page.' },
+    ],
+  },
+  {
+    cat: 'Tools I Use Daily',
+    items: [
+      { name: 'Zed Editor', url: 'https://zed.dev', desc: 'Fast, multiplayer-capable editor built in Rust.' },
+      { name: 'WezTerm', url: 'https://wezfurlong.org/wezterm/', desc: 'GPU-accelerated terminal emulator, configured in Lua.' },
+      { name: 'Fish Shell', url: 'https://fishshell.com', desc: 'Friendly interactive shell — no config needed to get started.' },
+      { name: 'starship', url: 'https://starship.rs', desc: 'Cross-shell prompt, written in Rust.' },
+      { name: 'ripgrep', url: 'https://github.com/BurntSushi/ripgrep', desc: 'grep, but fast. Used constantly.' },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Links"
+  description="Curated links — blogs, tools, Rust resources, and AI reading material that I actually use and return to."
+>
+  <section class="links-page container">
+    <p class="section-label">Curated</p>
+    <h1>Links</h1>
+    <p class="subtitle">Blogs, tools, and resources I actually read and use — no link farms.</p>
+
+    <div class="links-content">
+      {links.map(group => (
+        <div class="link-group fade-in">
+          <h2 class="group-title">{group.cat}</h2>
+          <div class="link-list">
+            {group.items.map(link => (
+              <a href={link.url} target="_blank" rel="noopener" class="link-item">
+                <span class="link-name">{link.name} ↗</span>
+                <span class="link-desc">{link.desc}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .links-page {
+    padding: 4rem 1.5rem;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    margin-bottom: 0.4rem;
+  }
+
+  .subtitle {
+    color: var(--fg-muted);
+    margin-bottom: 3rem;
+    font-size: 1rem;
+  }
+
+  .links-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .link-group {}
+
+  .group-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-subtle);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .link-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .link-item {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    transition: opacity 0.15s;
+  }
+
+  .link-item:last-child { border-bottom: none; }
+  .link-item:hover { opacity: 0.75; }
+
+  .link-name {
+    font-size: 0.925rem;
+    font-weight: 500;
+    color: var(--accent);
+    white-space: nowrap;
+    min-width: 200px;
+  }
+
+  .link-desc {
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 540px) {
+    .link-item { flex-direction: column; gap: 0.2rem; }
+    .link-name { min-width: unset; }
+  }
+</style>

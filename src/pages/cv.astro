@@ -4,114 +4,96 @@ import Layout from '../layouts/Layout.astro';
 const experience = [
   {
     role: 'Software Engineer',
-    company: 'SAP — Support Development Sustainability Solutions (GreenToken)',
+    org: 'SAP — Sustainability Solutions (GreenToken)',
     period: '05/2025 – present',
-    description:
-      'Enterprise software development for SAP Sustainability solutions (EUDR). Java, Spring Boot, SAP BTP, Docker. AI-powered data analysis using SAP AI Core. Agile Scrum team with international collaboration via Jira and Confluence.',
+    type: 'work',
+    desc: 'Enterprise software development for EU Deforestation Regulation (EUDR) use cases. Building data pipelines and APIs with Java 21, Spring Boot, SAP BTP, and Docker.',
+    tags: ['Java', 'Spring Boot', 'SAP BTP', 'Docker'],
   },
   {
     role: 'IT Support / Software Development',
-    company: 'ObjectCode GmbH',
+    org: 'ObjectCode GmbH',
     period: '01/2025 – 05/2025',
-    description:
-      'Software feature development with Java and Spring Boot. IT infrastructure support, Docker-based applications, agile software development.',
+    type: 'work',
+    desc: 'Java and Spring Boot development, IT infrastructure support, Docker-based development environments.',
+    tags: ['Java', 'Spring Boot', 'Docker'],
   },
   {
     role: 'IT Consulting — Cyber Security',
-    company: 'Solitaire Advisory',
+    org: 'Solitaire Advisory',
     period: '06/2023 – 11/2023',
-    description:
-      'Security assessments for enterprise IT infrastructures. IT risk analyses following ISO 27001, NIST, and GDPR. Cloud security architecture evaluation and Zero Trust concepts.',
+    type: 'work',
+    desc: 'Security assessments and IT risk analyses (ISO 27001, NIST, GDPR). Cloud security evaluation and Zero Trust architecture consulting.',
+    tags: ['ISO 27001', 'NIST', 'Cloud Security', 'GDPR'],
   },
 ];
 
 const education = [
   {
     degree: 'MSc Business Informatics & Digital Transformation',
-    institution: 'University of Potsdam',
+    org: 'University of Potsdam',
     period: '2024 – present',
-    description:
-      'Thesis (grade 1.0): "Process Coherence as a Design and Evaluation Criterion of Enterprise System Architectures." Research focus on process coherence in distributed enterprise software architectures.',
+    desc: 'Thesis (Grade 1.0): Process Coherence as a Design and Evaluation Criterion of Enterprise System Architectures.',
   },
   {
     degree: 'BSc Business Informatics',
-    institution: 'University of Potsdam',
-    period: '2024',
-    description:
-      'Thesis: "Potential Analysis of Complementary Methods for Existing Information Security Systems." Foundations in algorithms, distributed systems, databases, and software engineering.',
+    org: 'University of Potsdam',
+    period: '2021 – 2024',
+    desc: 'Foundations in algorithms, distributed systems, databases, and software engineering.',
   },
 ];
 
-const skills = {
-  Languages: ['Rust', 'TypeScript', 'Python', 'Java', 'SQL', 'LaTeX'],
-  Frameworks: ['Spring Boot', 'Node.js', 'Angular', 'React', 'Docker', 'Kubernetes'],
-  Cloud: ['SAP BTP', 'SAP AI Core', 'CI/CD', 'Git', 'Linux'],
-  Interests: ['AI agents', 'Developer tooling', 'Distributed systems', 'Cyber security', 'Open source'],
-};
+const skills = [
+  { cat: 'Languages', items: ['Rust', 'TypeScript / JavaScript', 'Java', 'Python'] },
+  { cat: 'Frameworks & Runtimes', items: ['Spring Boot', 'Node.js', 'Angular', 'Astro'] },
+  { cat: 'Infrastructure', items: ['Docker', 'SAP BTP', 'Linux', 'Git'] },
+  { cat: 'AI / ML', items: ['LLM API integration', 'Semantic search', 'MCP (Model Context Protocol)', 'Embedding pipelines'] },
+];
 ---
 
-<Layout title="CV" description="Niklas Marder — Software Engineer at SAP, MSc student at Uni Potsdam.">
-  <section class="container page">
-    <div class="page-header">
-      <h1>Curriculum Vitae</h1>
+<Layout
+  title="CV"
+  description="Curriculum vitae of Niklas Marder — Software Engineer at SAP, MSc student at Uni Potsdam."
+>
+  <section class="cv-page container">
+    <div class="cv-header">
+      <div>
+        <h1>Niklas Marder</h1>
+        <p class="cv-title">Software Engineer · MSc Business Informatics</p>
+      </div>
       <div class="cv-links">
         <a href="https://github.com/niklasmarderx" target="_blank" rel="noopener">GitHub ↗</a>
-        <a
-          href="https://www.linkedin.com/in/niklas-marder-75263a164/"
-          target="_blank"
-          rel="noopener">LinkedIn ↗</a
-        >
-        <a href="mailto:">Contact</a>
+        <a href="https://www.linkedin.com/in/niklas-marder-75263a164/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://orcid.org/0009-0001-7763-8358" target="_blank" rel="noopener">ORCID ↗</a>
       </div>
     </div>
+
+    <p class="cv-summary">
+      Software Engineer at SAP building enterprise solutions for sustainability regulation compliance.
+      Passionate about AI dev tooling — I build a personal ecosystem of Rust and TypeScript tools
+      for agentic workflows, semantic memory, and developer productivity.
+      Currently completing an MSc at the University of Potsdam.
+    </p>
 
     <!-- Experience -->
     <div class="cv-section">
       <p class="section-label">Experience</p>
       <div class="timeline">
-        {
-          experience.map((e) => (
-            <div class="timeline-item">
-              <div class="timeline-header">
-                <div>
-                  <span class="timeline-role">{e.role}</span>
-                  <span class="timeline-company"> · {e.company}</span>
-                </div>
-                <span class="timeline-period">{e.period}</span>
+        {experience.map(e => (
+          <div class="timeline-item">
+            <div class="tl-header">
+              <div class="tl-left">
+                <span class="tl-role">{e.role}</span>
+                <span class="tl-org">{e.org}</span>
               </div>
-              <p class="timeline-desc">{e.description}</p>
+              <span class="tl-period">{e.period}</span>
             </div>
-          ))
-        }
-      </div>
-    </div>
-
-    <!-- Thesis -->
-    <div class="cv-section">
-      <p class="section-label">Master's Thesis</p>
-      <div class="thesis-card">
-        <div class="thesis-header">
-          <div class="thesis-grade">1,0</div>
-          <div>
-            <p class="thesis-title">
-              Process Coherence as a Design and Evaluation Criterion of Enterprise System Architectures
-            </p>
-            <p class="thesis-meta">University of Potsdam · MSc Business Informatics · 2025</p>
+            <p class="tl-desc">{e.desc}</p>
+            <div class="tl-tags">
+              {e.tags.map(t => <span class="tag">{t}</span>)}
+            </div>
           </div>
-        </div>
-        <p class="thesis-desc">
-          Investigated process coherence as a novel design and evaluation criterion for Enterprise
-          Software Architectures (ESA). Analyzed how distributed enterprise systems can maintain
-          coherent process execution across architectural boundaries and developed a framework for
-          assessing architectural coherence in practice.
-        </p>
-        <div class="thesis-tags">
-          <span class="tag">Process Coherence</span>
-          <span class="tag">Enterprise Architecture</span>
-          <span class="tag">Distributed Systems</span>
-          <span class="tag">ESA Evaluation</span>
-          <a href="https://orcid.org/0009-0001-7763-8358" target="_blank" rel="noopener" class="tag thesis-orcid">ORCID ↗</a>
-        </div>
+        ))}
       </div>
     </div>
 
@@ -119,20 +101,18 @@ const skills = {
     <div class="cv-section">
       <p class="section-label">Education</p>
       <div class="timeline">
-        {
-          education.map((e) => (
-            <div class="timeline-item">
-              <div class="timeline-header">
-                <div>
-                  <span class="timeline-role">{e.degree}</span>
-                  <span class="timeline-company"> · {e.institution}</span>
-                </div>
-                <span class="timeline-period">{e.period}</span>
+        {education.map(e => (
+          <div class="timeline-item">
+            <div class="tl-header">
+              <div class="tl-left">
+                <span class="tl-role">{e.degree}</span>
+                <span class="tl-org">{e.org}</span>
               </div>
-              <p class="timeline-desc">{e.description}</p>
+              <span class="tl-period">{e.period}</span>
             </div>
-          ))
-        }
+            <p class="tl-desc">{e.desc}</p>
+          </div>
+        ))}
       </div>
     </div>
 
@@ -140,107 +120,82 @@ const skills = {
     <div class="cv-section">
       <p class="section-label">Skills</p>
       <div class="skills-grid">
-        {
-          Object.entries(skills).map(([category, items]) => (
-            <div class="skills-row">
-              <span class="skills-category">{category}</span>
-              <div class="skills-tags">
-                {items.map((s) => (
-                  <span class="tag">{s}</span>
-                ))}
-              </div>
-            </div>
-          ))
-        }
+        {skills.map(s => (
+          <div class="skill-group">
+            <span class="skill-cat">{s.cat}</span>
+            <ul class="skill-list">
+              {s.items.map(i => <li>{i}</li>)}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
 
-    <!-- Projects -->
+    <!-- Open Source -->
     <div class="cv-section">
-      <p class="section-label">Selected Open Source</p>
-      <div class="timeline">
-        <div class="timeline-item">
-          <div class="timeline-header">
-            <div>
-              <a href="https://github.com/niklasmarderx/Ember" target="_blank" rel="noopener" class="timeline-role">Ember</a>
-              <span class="timeline-company"> · Rust · AI agent framework</span>
-            </div>
-            <span class="timeline-period">★ 3</span>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-header">
-            <div>
-              <a href="https://github.com/niklasmarderx/rune" target="_blank" rel="noopener" class="timeline-role">rune</a>
-              <span class="timeline-company"> · Rust · AI coding agent CLI</span>
-            </div>
-            <span class="timeline-period">★ 2</span>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-header">
-            <div>
-              <a href="https://github.com/niklasmarderx/glow" target="_blank" rel="noopener" class="timeline-role">glow</a>
-              <span class="timeline-company"> · TypeScript · CLI hub connecting the AI ecosystem</span>
-            </div>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-header">
-            <div>
-              <a href="https://github.com/niklasmarderx/mind" target="_blank" rel="noopener" class="timeline-role">mind</a>
-              <span class="timeline-company"> · TypeScript · Local semantic memory, Ollama embeddings, MCP server</span>
-            </div>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-header">
-            <div>
-              <a href="https://github.com/niklasmarderx/TypeCraft" target="_blank" rel="noopener" class="timeline-role">TypeCraft</a>
-              <span class="timeline-company"> · TypeScript · Typing trainer for programmers</span>
-            </div>
-            <span class="timeline-period">★ 1</span>
-          </div>
-        </div>
-      </div>
+      <p class="section-label">Open Source</p>
+      <p class="cv-oss">
+        I maintain 10+ open-source projects spanning AI agent frameworks, CLI tools, and dev
+        productivity — primarily in Rust and TypeScript. See the full list at
+        <a href="/projects">niklasmarderx.github.io/projects</a>.
+      </p>
+    </div>
+
+    <div class="cv-footer">
+      <span>Last updated: December 2026</span>
+      <a href="/blog" class="btn btn-secondary">Read my writing →</a>
     </div>
   </section>
 </Layout>
 
 <style>
-  .page {
-    padding: 3.5rem 1.5rem;
+  .cv-page {
+    padding: 4rem 1.5rem;
+    max-width: 760px;
   }
 
-  .page-header {
+  .cv-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 3rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--border);
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
   }
 
-  .page-header h1 {
-    font-size: 2rem;
+  .cv-header h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    margin-bottom: 0.3rem;
+  }
+
+  .cv-title {
+    font-size: 1rem;
+    color: var(--fg-muted);
   }
 
   .cv-links {
     display: flex;
-    gap: 1.25rem;
+    flex-direction: column;
+    gap: 0.4rem;
+    text-align: right;
   }
 
   .cv-links a {
     font-size: 0.875rem;
-    color: var(--fg-muted);
+    color: var(--accent);
   }
 
-  .cv-links a:hover {
-    color: var(--fg);
+  .cv-summary {
+    font-size: 1rem;
+    color: var(--fg-muted);
+    line-height: 1.75;
+    margin-bottom: 3rem;
+    max-width: 620px;
   }
 
   .cv-section {
@@ -250,145 +205,128 @@ const skills = {
   .timeline {
     display: flex;
     flex-direction: column;
-    gap: 0;
   }
 
   .timeline-item {
-    padding: 1.1rem 0;
+    padding: 1.25rem 0;
     border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  .timeline-header {
+  .tl-header {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: flex-start;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: 0.4rem;
   }
 
-  .timeline-role {
+  .tl-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .tl-role {
     font-weight: 600;
     font-size: 0.975rem;
     color: var(--fg);
   }
 
-  a.timeline-role:hover {
-    color: var(--accent);
-  }
-
-  .timeline-company {
-    font-size: 0.9rem;
+  .tl-org {
+    font-size: 0.875rem;
     color: var(--fg-muted);
   }
 
-  .timeline-period {
+  .tl-period {
     font-size: 0.8rem;
     color: var(--fg-subtle);
     white-space: nowrap;
   }
 
-  .timeline-desc {
-    font-size: 0.9rem;
-    color: var(--fg-muted);
-    line-height: 1.6;
-    max-width: 560px;
-  }
-
-  .skills-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .skills-row {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    padding: 1rem 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .skills-category {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--fg-muted);
-    min-width: 100px;
-    flex-shrink: 0;
-  }
-
-  .skills-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  /* Thesis card */
-  .thesis-card {
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    background: var(--bg-card);
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-  }
-
-  .thesis-header {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.25rem;
-  }
-
-  .thesis-grade {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--accent);
-    background: var(--accent-subtle);
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    padding: 0.3rem 0.75rem;
-    white-space: nowrap;
-    flex-shrink: 0;
-    line-height: 1.4;
-  }
-
-  .thesis-title {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--fg);
-    line-height: 1.4;
-    margin-bottom: 0.3rem;
-  }
-
-  .thesis-meta {
-    font-size: 0.82rem;
-    color: var(--fg-subtle);
-  }
-
-  .thesis-desc {
+  .tl-desc {
     font-size: 0.9rem;
     color: var(--fg-muted);
     line-height: 1.65;
-    max-width: 580px;
+    max-width: 540px;
   }
 
-  .thesis-tags {
+  .tl-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 
-  .thesis-orcid {
+  /* Skills */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    padding-top: 0.5rem;
+  }
+
+  @media (max-width: 540px) {
+    .skills-grid { grid-template-columns: 1fr; }
+  }
+
+  .skill-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .skill-cat {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-subtle);
+  }
+
+  .skill-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .skill-list li {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    padding-left: 1rem;
+    position: relative;
+  }
+
+  .skill-list li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
     color: var(--accent);
-    background: var(--accent-subtle);
-    border-color: transparent;
-    text-decoration: none;
   }
 
-  .thesis-orcid:hover {
-    opacity: 0.8;
+  /* OSS */
+  .cv-oss {
+    font-size: 0.95rem;
+    color: var(--fg-muted);
+    line-height: 1.7;
+    padding-top: 0.5rem;
+  }
+
+  /* Footer */
+  .cv-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .cv-footer span {
+    font-size: 0.8rem;
+    color: var(--fg-subtle);
   }
 </style>

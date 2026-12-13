@@ -17,19 +17,24 @@ const repos = [
   { name: 'toolbelt', lang: 'TypeScript', desc: 'Collection of composable CLI utilities — shared utilities used across the ecosystem.', tags: ['library', 'cli', 'utilities'] },
 ];
 
-async function fetchStars(name: string): Promise<number> {
+async function fetchRepoData(name: string): Promise<{ stars: number; pushedAt: string | null }> {
   try {
     const res = await fetch(`https://api.github.com/repos/niklasmarderx/${name}`, {
       headers: { 'User-Agent': 'niklasmarderx-portfolio' },
     });
-    if (!res.ok) return 0;
+    if (!res.ok) return { stars: 0, pushedAt: null };
     const d = await res.json();
-    return d.stargazers_count ?? 0;
-  } catch { return 0; }
+    return { stars: d.stargazers_count ?? 0, pushedAt: d.pushed_at ?? null };
+  } catch { return { stars: 0, pushedAt: null }; }
 }
 
 const withStars = await Promise.all(
-  repos.map(async r => ({ ...r, stars: await fetchStars(r.name) }))
+  repos.map(async r => {
+    const { stars, pushedAt } = await fetchRepoData(r.name);
+    const daysAgo = pushedAt ? Math.floor((Date.now() - new Date(pushedAt).getTime()) / 86_400_000) : null;
+    const lastPushed = daysAgo === null ? null : daysAgo === 0 ? 'today' : daysAgo === 1 ? 'yesterday' : `${daysAgo}d ago`;
+    return { ...r, stars, lastPushed };
+  })
 );
 
 const totalStars = withStars.reduce((s, r) => s + r.stars, 0);
@@ -72,9 +77,10 @@ const langs = [...new Set(repos.map(r => r.lang))];
             <div class="repo-tags">
               {r.tags.map(t => <span class="tag">{t}</span>)}
             </div>
-            {r.stars > 0 && (
-              <span class="stars">★ {r.stars}</span>
-            )}
+            <div class="card-right">
+              {r.lastPushed && <span class="last-pushed">{r.lastPushed}</span>}
+              {r.stars > 0 && <span class="stars">★ {r.stars}</span>}
+            </div>
           </div>
         </a>
       ))}
@@ -203,6 +209,19 @@ const langs = [...new Set(repos.map(r => r.lang))];
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
+  }
+
+  .card-right {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .last-pushed {
+    font-size: 0.75rem;
+    color: var(--fg-subtle);
+    white-space: nowrap;
   }
 
   .stars {
