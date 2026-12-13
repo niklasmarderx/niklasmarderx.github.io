@@ -6,7 +6,7 @@ interface Props {
 
 const {
   title,
-  description = 'Software Engineer at SAP · MSc Student at Uni Potsdam · Rust, TypeScript, AI agents & developer tools',
+  description = 'Software Engineer at SAP · MSc at Uni Potsdam · Building an AI dev-tool ecosystem in Rust and TypeScript.',
 } = Astro.props;
 
 const pageTitle = title ? `${title} · Niklas Marder` : 'Niklas Marder';
@@ -14,7 +14,7 @@ const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -30,15 +30,62 @@ const currentPath = Astro.url.pathname;
       rel="stylesheet"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        try {
+          const t =
+            localStorage.getItem('theme') ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <header>
       <nav class="container">
         <a href="/" class="site-name">Niklas Marder</a>
-        <div class="nav-links">
-          <a href="/#projects" class={currentPath === '/' ? 'active' : ''}>Projects</a>
-          <a href="/blog" class={currentPath.startsWith('/blog') ? 'active' : ''}>Blog</a>
-          <a href="/cv" class={currentPath === '/cv' ? 'active' : ''}>CV</a>
+        <div class="nav-right">
+          <div class="nav-links">
+            <a href="/#projects" class={currentPath === '/' ? 'active' : ''}>Projects</a>
+            <a href="/blog" class={currentPath.startsWith('/blog') ? 'active' : ''}>Blog</a>
+            <a href="/cv" class={currentPath === '/cv' || currentPath === '/cv/' ? 'active' : ''}
+              >CV</a
+            >
+          </div>
+          <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+            <svg
+              class="icon-sun"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="5"></circle>
+              <path
+                d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+              ></path>
+            </svg>
+            <svg
+              class="icon-moon"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
         </div>
       </nav>
     </header>
@@ -49,18 +96,29 @@ const currentPath = Astro.url.pathname;
 
     <footer>
       <div class="container">
-        <p>
-          © 2026 Niklas Marder ·
+        <span>© 2026 Niklas Marder</span>
+        <div class="footer-links">
           <a href="https://github.com/niklasmarderx" target="_blank" rel="noopener">GitHub</a>
-          ·
           <a
             href="https://www.linkedin.com/in/niklas-marder-75263a164/"
             target="_blank"
             rel="noopener">LinkedIn</a
           >
-        </p>
+          <a href="https://orcid.org/0009-0001-7763-8358" target="_blank" rel="noopener">ORCID</a>
+        </div>
       </div>
     </footer>
+
+    <script>
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+      });
+    </script>
   </body>
 </html>
 
@@ -75,15 +133,32 @@ const currentPath = Astro.url.pathname;
 
   :root {
     --bg: #ffffff;
-    --bg-subtle: #f9fafb;
-    --border: #e5e7eb;
-    --fg: #111827;
-    --fg-muted: #6b7280;
-    --fg-subtle: #9ca3af;
+    --bg-subtle: #f8fafc;
+    --bg-card: #ffffff;
+    --border: #e2e8f0;
+    --fg: #0f172a;
+    --fg-muted: #64748b;
+    --fg-subtle: #94a3b8;
     --accent: #2563eb;
     --accent-hover: #1d4ed8;
+    --accent-subtle: #eff6ff;
+    --header-bg: rgba(255, 255, 255, 0.9);
     --radius: 8px;
-    --max-w: 780px;
+    --max-w: 820px;
+  }
+
+  [data-theme='dark'] {
+    --bg: #09090b;
+    --bg-subtle: #18181b;
+    --bg-card: #18181b;
+    --border: #27272a;
+    --fg: #fafafa;
+    --fg-muted: #a1a1aa;
+    --fg-subtle: #52525b;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-subtle: #172554;
+    --header-bg: rgba(9, 9, 11, 0.9);
   }
 
   html {
@@ -93,6 +168,9 @@ const currentPath = Astro.url.pathname;
     color: var(--fg);
     background: var(--bg);
     -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
   }
 
   body {
@@ -125,9 +203,11 @@ const currentPath = Astro.url.pathname;
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
-    background: rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(8px);
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     z-index: 10;
+    transition: background-color 0.2s;
   }
 
   header nav {
@@ -143,9 +223,14 @@ const currentPath = Astro.url.pathname;
     font-size: 0.95rem;
     letter-spacing: -0.01em;
   }
-
   .site-name:hover {
     color: var(--fg);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
   }
 
   .nav-links {
@@ -159,25 +244,62 @@ const currentPath = Astro.url.pathname;
     font-weight: 500;
     transition: color 0.15s;
   }
-
   .nav-links a:hover,
   .nav-links a.active {
     color: var(--fg);
   }
 
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .theme-toggle:hover {
+    color: var(--fg);
+    border-color: var(--fg-subtle);
+    background: var(--bg-card);
+  }
+
+  .icon-sun {
+    display: none;
+  }
+  .icon-moon {
+    display: block;
+  }
+  [data-theme='dark'] .icon-sun {
+    display: block;
+  }
+  [data-theme='dark'] .icon-moon {
+    display: none;
+  }
+
   /* Footer */
   footer {
     border-top: 1px solid var(--border);
-    padding: 2rem 0;
+    padding: 1.75rem 0;
     margin-top: 5rem;
   }
 
-  footer p {
-    font-size: 0.875rem;
-    color: var(--fg-muted);
+  footer .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
+  footer span,
   footer a {
+    font-size: 0.875rem;
     color: var(--fg-muted);
   }
 
@@ -185,11 +307,16 @@ const currentPath = Astro.url.pathname;
     color: var(--fg);
   }
 
+  .footer-links {
+    display: flex;
+    gap: 1.25rem;
+  }
+
   /* Section headings */
   .section-label {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--fg-subtle);
     margin-bottom: 1.25rem;
@@ -198,9 +325,9 @@ const currentPath = Astro.url.pathname;
   /* Tag badges */
   .tag {
     display: inline-block;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 500;
-    padding: 0.2rem 0.6rem;
+    padding: 0.2rem 0.55rem;
     border-radius: 100px;
     background: var(--bg-subtle);
     color: var(--fg-muted);
@@ -226,7 +353,6 @@ const currentPath = Astro.url.pathname;
     color: #fff;
     border: 1px solid var(--accent);
   }
-
   .btn-primary:hover {
     background: var(--accent-hover);
     color: #fff;
@@ -238,7 +364,6 @@ const currentPath = Astro.url.pathname;
     color: var(--fg);
     border: 1px solid var(--border);
   }
-
   .btn-secondary:hover {
     background: var(--bg-subtle);
     color: var(--fg);
