@@ -196,20 +196,24 @@ const ogImageURL = new URL(ogImage, Astro.site);
         if (!modal) return;
         modal.classList.add('open');
         if (!__pf) {
-          const pfUrl = location.origin + '/pagefind/pagefind-ui.js';
-          const ok = await new Promise<boolean>(resolve => {
-            import(/* @vite-ignore */ pfUrl as any)
-              .then(({ PagefindUI }: any) => {
-                __pf = new PagefindUI({ element: '#pagefind-search', showImages: false });
-                resolve(true);
-              })
-              .catch(() => resolve(false));
-          });
-          if (!ok) return;
+          // pagefind-ui.js sets window.PagefindUI (classic script, not an ES module)
+          if (!(window as any).PagefindUI) {
+            const pfUrl = '/pagefind/pagefind-ui.js';
+            const ok = await new Promise<boolean>(resolve => {
+              const s = document.createElement('script');
+              s.src = pfUrl;
+              s.onload = () => resolve(true);
+              s.onerror = () => resolve(false);
+              document.head.appendChild(s);
+            });
+            if (!ok || !(window as any).PagefindUI) return;
+          }
+          const PUI = (window as any).PagefindUI;
+          __pf = new PUI({ element: '#pagefind-search', showImages: false });
         }
         // Poll up to 500ms for Pagefind to render its input
         for (let i = 0; i < 10; i++) {
-          const inp = modal.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type=search], input');
+          const inp = modal.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type=text], input[type=search], input:not([type=hidden])');
           if (inp) { inp.focus(); return; }
           await new Promise(r => setTimeout(r, 50));
         }
