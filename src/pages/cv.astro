@@ -61,10 +61,13 @@ const skills = [
         <h1>Niklas Marder</h1>
         <p class="cv-title">Software Engineer · MSc Business Informatics</p>
       </div>
-      <div class="cv-links">
-        <a href="https://github.com/niklasmarderx" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="https://www.linkedin.com/in/niklas-marder-75263a164/" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="https://orcid.org/0009-0001-7763-8358" target="_blank" rel="noopener">ORCID ↗</a>
+      <div class="cv-header-right">
+        <div class="cv-links">
+          <a href="https://github.com/niklasmarderx" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/niklas-marder-75263a164/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="https://orcid.org/0009-0001-7763-8358" target="_blank" rel="noopener">ORCID ↗</a>
+        </div>
+        <button class="print-btn no-print" onclick="window.print()">Print / Save PDF</button>
       </div>
     </div>
 
@@ -165,17 +168,11 @@ const skills = [
     border-bottom: 1px solid var(--border);
   }
 
-  .cv-header h1 {
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    color: var(--fg);
-    margin-bottom: 0.3rem;
-  }
-
-  .cv-title {
-    font-size: 1rem;
-    color: var(--fg-muted);
+  .cv-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
   }
 
   .cv-links {
@@ -188,6 +185,32 @@ const skills = [
   .cv-links a {
     font-size: 0.875rem;
     color: var(--accent);
+  }
+
+  .print-btn {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    color: var(--fg-muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .print-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .cv-header h1 {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    margin-bottom: 0.3rem;
+  }
+
+  .cv-title {
+    font-size: 1rem;
+    color: var(--fg-muted);
   }
 
   .cv-summary {
@@ -328,5 +351,17 @@ const skills = [
   .cv-footer span {
     font-size: 0.8rem;
     color: var(--fg-subtle);
+  }
+
+  @media print {
+    .no-print { display: none !important; }
+    :global(header), :global(footer), :global(.back-to-top) { display: none !important; }
+    :global(body) { background: #fff !important; color: #000 !important; }
+    :global(*) { color: #000 !important; border-color: #ccc !important; }
+    .cv-page { padding: 0; max-width: 100%; }
+    .cv-links a { color: #2563eb !important; }
+    .cv-summary, .tl-desc, .skill-list li, .cv-oss { color: #333 !important; }
+    .cv-section { page-break-inside: avoid; }
+    .timeline-item { page-break-inside: avoid; }
   }
 </style>

@@ -204,7 +204,7 @@ const experience = [
     </div>
     <div class="hero-stats">
       <div class="stat">
-        <span class="stat-value">10+</span>
+        <span class="stat-value" data-count="10" data-suffix="+">10+</span>
         <span class="stat-label">open-source projects</span>
       </div>
       <div class="stat-sep"></div>
@@ -369,7 +369,7 @@ const experience = [
     <section class="contributions container fade-in">
       <p class="section-label">GitHub Activity</p>
       <div class="contrib-header">
-        <span class="contrib-total">{totalContributions} contributions in the last year</span>
+        <span class="contrib-total" data-count={totalContributions} data-suffix=" contributions in the last year">{totalContributions} contributions in the last year</span>
         <a href="https://github.com/niklasmarderx" target="_blank" rel="noopener" class="contrib-link">View on GitHub ↗</a>
       </div>
       <div class="contrib-grid">
@@ -1128,5 +1128,30 @@ const experience = [
   document.addEventListener('astro:page-load', () => {
     if (document.getElementById('terminal-cmd')) runSequence();
     if (document.getElementById('hero-role')) runTypewriter();
+
+    // Animated counters
+    const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+    if (counters.length) {
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(el => {
+          if (!el.isIntersecting) return;
+          obs.unobserve(el.target);
+          const target = parseInt((el.target as HTMLElement).dataset.count!);
+          const suffix = (el.target as HTMLElement).dataset.suffix ?? '';
+          const label = (el.target as HTMLElement).dataset.label ?? '';
+          const dur = 1200;
+          const start = performance.now();
+          function tick(now: number) {
+            const p = Math.min((now - start) / dur, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const val = Math.round(eased * target);
+            el.target.textContent = label ? `${val} ${label}` : `${val}${suffix}`;
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+      }, { threshold: 0.5 });
+      counters.forEach(c => obs.observe(c));
+    }
   });
 </script>
