@@ -159,7 +159,6 @@ const ogImageURL = new URL(ogImage, Astro.site);
 
     <!-- Search modal -->
     <div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="Search">
-      <div class="search-backdrop" id="search-backdrop"></div>
       <div class="search-box">
         <div id="pagefind-search"></div>
       </div>
@@ -242,7 +241,9 @@ const ogImageURL = new URL(ogImage, Astro.site);
         });
 
         document.getElementById('search-trigger')?.addEventListener('click', openSearch);
-        document.getElementById('search-backdrop')?.addEventListener('click', closeSearch);
+        document.getElementById('search-modal')?.addEventListener('click', e => {
+          if (!(e.target as Element).closest('.search-box')) closeSearch();
+        });
 
         const hamburger = document.getElementById('hamburger');
         const navLinks = document.querySelector('.nav-links') as HTMLElement | null;
@@ -585,17 +586,12 @@ const ogImageURL = new URL(ogImage, Astro.site);
     justify-content: center;
     padding-top: 10vh;
   }
-  .search-modal.open { display: flex; }
-  .search-backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
+  .search-modal.open {
+    display: flex;
     background: rgba(0,0,0,0.5);
     backdrop-filter: blur(2px);
   }
   .search-box {
-    position: relative;
-    z-index: 1;
     width: min(600px, 90vw);
     background: var(--bg-card);
     border: 1px solid var(--border);
