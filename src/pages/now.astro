@@ -5,7 +5,7 @@ const updated = 'December 2026';
 
 // ── Update these ISBNs whenever you start a new book ──────────────────────────
 const readingList = [
-  { isbn: '9781492052548', note: 'Second pass through the lifetime chapters' },
+  { isbn: '9781718501850', note: 'Deep-diving into async traits and unsafe patterns' },
   { isbn: '9780593185414', note: 'Thinking about where AI is headed long-term' },
 ];
 // ──────────────────────────────────────────────────────────────────────────────
@@ -111,7 +111,6 @@ const books = await Promise.all(
       </div>
     )}
 
-    <p class="inspired-by">Inspired by <a href="https://nownownow.com/about" target="_blank" rel="noopener">nownownow.com</a></p>
   </section>
 </Layout>
 
@@ -278,10 +277,5 @@ const books = await Promise.all(
     line-height: 1.4;
   }
 
-  .inspired-by {
-    margin-top: 3rem;
-    font-size: 0.8rem;
-    color: var(--fg-subtle);
-  }
-  .inspired-by a { color: var(--fg-subtle); text-decoration: underline; }
+
 </style>

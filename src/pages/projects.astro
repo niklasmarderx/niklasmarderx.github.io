@@ -28,12 +28,44 @@ async function fetchRepoData(name: string): Promise<{ stars: number; pushedAt: s
   } catch { return { stars: 0, pushedAt: null }; }
 }
 
+async function fetchCrateDownloads(name: string): Promise<number | null> {
+  try {
+    const res = await fetch(`https://crates.io/api/v1/crates/${name}`, {
+      headers: { 'User-Agent': 'niklasmarderx-portfolio' },
+    });
+    if (!res.ok) return null;
+    const d = await res.json();
+    return d.crate?.recent_downloads ?? null;
+  } catch { return null; }
+}
+
+async function fetchNpmDownloads(name: string): Promise<number | null> {
+  try {
+    const res = await fetch(`https://api.npmjs.org/downloads/point/last-month/${name}`);
+    if (!res.ok) return null;
+    const d = await res.json();
+    return typeof d.downloads === 'number' ? d.downloads : null;
+  } catch { return null; }
+}
+
+function fmtNum(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+  return String(n);
+}
+
 const withStars = await Promise.all(
   repos.map(async r => {
-    const { stars, pushedAt } = await fetchRepoData(r.name);
+    const [{ stars, pushedAt }, downloads] = await Promise.all([
+      fetchRepoData(r.name),
+      r.lang === 'Rust'
+        ? fetchCrateDownloads(r.name.toLowerCase())
+        : fetchNpmDownloads(r.name.toLowerCase()),
+    ]);
     const daysAgo = pushedAt ? Math.floor((Date.now() - new Date(pushedAt).getTime()) / 86_400_000) : null;
     const lastPushed = daysAgo === null ? null : daysAgo === 0 ? 'today' : daysAgo === 1 ? 'yesterday' : `${daysAgo}d ago`;
-    return { ...r, stars, lastPushed };
+    const downloadsStr = downloads !== null && downloads > 0 ? fmtNum(downloads) : null;
+    return { ...r, stars, lastPushed, downloadsStr };
   })
 );
 
@@ -79,6 +111,7 @@ const langs = [...new Set(repos.map(r => r.lang))];
             </div>
             <div class="card-right">
               {r.lastPushed && <span class="last-pushed">{r.lastPushed}</span>}
+              {r.downloadsStr && <span class="downloads">↓ {r.downloadsStr}</span>}
               {r.stars > 0 && <span class="stars">★ {r.stars}</span>}
             </div>
           </div>
@@ -231,5 +264,11 @@ const langs = [...new Set(repos.map(r => r.lang))];
     color: var(--fg-subtle);
     white-space: nowrap;
     flex-shrink: 0;
+  }
+
+  .downloads {
+    font-size: 0.75rem;
+    color: var(--fg-subtle);
+    white-space: nowrap;
   }
 </style>

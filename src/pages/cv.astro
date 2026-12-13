@@ -49,6 +49,34 @@ const skills = [
   { cat: 'Infrastructure', items: ['Docker', 'SAP BTP', 'Linux', 'Git'] },
   { cat: 'AI / ML', items: ['LLM API integration', 'Semantic search', 'MCP (Model Context Protocol)', 'Embedding pipelines'] },
 ];
+
+async function fetchOrcidWorks() {
+  try {
+    const res = await fetch('https://pub.orcid.org/v3.0/0009-0001-7763-8358/works', {
+      headers: { 'Accept': 'application/json', 'User-Agent': 'niklasmarderx-portfolio' },
+    });
+    if (!res.ok) return [];
+    const d = await res.json();
+    return (d.group ?? []).map((g: any) => {
+      const s = g['work-summary']?.[0];
+      if (!s) return null;
+      const typeMap: Record<string, string> = {
+        'dissertation': 'Thesis', 'journal-article': 'Journal Article',
+        'conference-paper': 'Conference Paper', 'report': 'Report',
+        'book': 'Book', 'book-chapter': 'Book Chapter',
+      };
+      return {
+        title: s.title?.title?.value ?? 'Untitled',
+        type: typeMap[s.type ?? ''] ?? 'Publication',
+        year: s['publication-date']?.year?.value ?? null,
+        journal: s['journal-title']?.value ?? null,
+        url: s.url?.value ?? null,
+      };
+    }).filter(Boolean);
+  } catch { return []; }
+}
+
+const orcidWorks = await fetchOrcidWorks();
 ---
 
 <Layout
@@ -143,6 +171,35 @@ const skills = [
         <a href="/projects">niklasmarderx.github.io/projects</a>.
       </p>
     </div>
+
+    <!-- Publications (ORCID) -->
+    {orcidWorks.length > 0 && (
+      <div class="cv-section">
+        <p class="section-label">Publications</p>
+        <div class="timeline">
+          {orcidWorks.map((w: any) => (
+            <div class="timeline-item">
+              <div class="tl-header">
+                <div class="tl-left">
+                  {w.url
+                    ? <a href={w.url} target="_blank" rel="noopener" class="tl-role pub-title">{w.title}</a>
+                    : <span class="tl-role">{w.title}</span>
+                  }
+                  {w.journal && <span class="tl-org">{w.journal}</span>}
+                </div>
+                <div class="pub-meta">
+                  {w.year && <span class="tl-period">{w.year}</span>}
+                  <span class="pub-type">{w.type}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p class="orcid-link">
+          Full profile: <a href="https://orcid.org/0009-0001-7763-8358" target="_blank" rel="noopener">orcid.org/0009-0001-7763-8358</a>
+        </p>
+      </div>
+    )}
 
     <div class="cv-footer">
       <span>Last updated: December 2026</span>
@@ -336,6 +393,37 @@ const skills = [
     line-height: 1.7;
     padding-top: 0.5rem;
   }
+
+  /* Publications */
+  .pub-title {
+    color: var(--accent) !important;
+    text-decoration: none;
+  }
+  .pub-title:hover { text-decoration: underline; }
+
+  .pub-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  .pub-type {
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.1rem 0.5rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--fg-subtle);
+    white-space: nowrap;
+  }
+
+  .orcid-link {
+    font-size: 0.8rem;
+    color: var(--fg-subtle);
+    margin-top: 0.75rem;
+  }
+  .orcid-link a { color: var(--accent); }
 
   /* Footer */
   .cv-footer {

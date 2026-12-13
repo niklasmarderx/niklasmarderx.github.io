@@ -1,5 +1,25 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+async function fetchWakatimeStats() {
+  try {
+    const res = await fetch('https://wakatime.com/api/v1/users/niklasmarderx/stats/last_30_days', {
+      headers: { 'User-Agent': 'niklasmarderx-portfolio' },
+    });
+    if (!res.ok) return null;
+    const d = await res.json();
+    if (!d.data) return null;
+    const langs: Array<{ name: string; percent: number; text: string }> =
+      (d.data.languages ?? []).slice(0, 7).map((l: any) => ({
+        name: l.name,
+        percent: Math.round(l.percent),
+        text: l.text ?? '',
+      }));
+    return { total: d.data.human_readable_total ?? '', langs };
+  } catch { return null; }
+}
+
+const waka = await fetchWakatimeStats();
 ---
 
 <Layout
@@ -137,6 +157,25 @@ import Layout from '../layouts/Layout.astro';
         </div>
       </div>
 
+      {waka && (
+        <div class="uses-group fade-in">
+          <h2>Coding Activity <span class="waka-period">(last 30 days)</span></h2>
+          {waka.total && <p class="waka-total">{waka.total} of coding tracked via WakaTime</p>}
+          <div class="waka-langs">
+            {waka.langs.map(l => (
+              <div class="waka-row">
+                <span class="waka-name">{l.name}</span>
+                <div class="waka-bar-wrap">
+                  <div class="waka-bar" style={`width: ${l.percent}%`}></div>
+                </div>
+                <span class="waka-pct">{l.percent}%</span>
+                {l.text && <span class="waka-time">{l.text}</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
     </div>
   </section>
 </Layout>
@@ -206,4 +245,74 @@ import Layout from '../layouts/Layout.astro';
   }
 
   .uses-desc em { color: var(--accent); font-style: normal; }
+
+  /* Wakatime */
+  .waka-period {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--fg-subtle);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .waka-total {
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+    margin-bottom: 1rem;
+  }
+
+  .waka-langs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .waka-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 42px 80px;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 600px) {
+    .waka-row { grid-template-columns: 90px 1fr 36px; }
+    .waka-time { display: none; }
+  }
+
+  .waka-name {
+    font-size: 0.875rem;
+    color: var(--fg);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .waka-bar-wrap {
+    background: var(--bg-subtle);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .waka-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 100px;
+    min-width: 2px;
+    transition: width 0.6s ease;
+  }
+
+  .waka-pct {
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .waka-time {
+    font-size: 0.75rem;
+    color: var(--fg-subtle);
+    white-space: nowrap;
+  }
 </style>
