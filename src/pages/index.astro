@@ -1,10 +1,46 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import { siRust, siTypescript, siPython, siSpring, siNodedotjs, siAngular, siDocker, siGit, siLinux } from 'simple-icons';
 
 const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
+
+// Reading time helper
+function readingTime(body: string): number {
+  const words = body.trim().split(/\s+/).length;
+  return Math.max(1, Math.ceil(words / 200));
+}
+
+// Render posts to get body for reading time
+const postsWithMeta = await Promise.all(
+  posts.map(async (post) => {
+    const { remarkPluginFrontmatter } = await render(post);
+    const mins = readingTime(post.body ?? '');
+    return { post, mins };
+  })
+);
+
+// Fetch live GitHub stars at build time
+async function fetchStars(repo: string): Promise<number> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/niklasmarderx/${repo}`, {
+      headers: { 'User-Agent': 'niklasmarderx-portfolio' },
+    });
+    if (!res.ok) return 0;
+    const data = await res.json();
+    return data.stargazers_count ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+const [emberStars, runeStars, typecraftStars] = await Promise.all([
+  fetchStars('Ember'),
+  fetchStars('rune'),
+  fetchStars('TypeCraft'),
+]);
 
 const featured = [
   {
@@ -13,7 +49,7 @@ const featured = [
     description:
       'Blazing-fast infrastructure layer for running and coordinating AI agents in production. Built for speed and extensibility from first principles.',
     lang: 'Rust',
-    stars: 3,
+    stars: emberStars,
     url: 'https://github.com/niklasmarderx/Ember',
     tags: ['agent', 'framework', 'async'],
     highlights: [
@@ -28,7 +64,7 @@ const featured = [
     description:
       'High-performance, ground-up agentic harness for Claude — built entirely in Rust for speed, safety, and full control over context, tools, and execution.',
     lang: 'Rust',
-    stars: 2,
+    stars: runeStars,
     url: 'https://github.com/niklasmarderx/rune',
     tags: ['agent', 'cli', 'claude'],
     highlights: [
@@ -72,8 +108,7 @@ const projects = [
     description:
       'Typing trainer for programmers with Code Playground, Git/Vim/Regex training, gamification, and PWA support.',
     lang: 'TypeScript',
-    stars: 1,
-    url: 'https://github.com/niklasmarderx/TypeCraft',
+    stars: typecraftStars,
     tags: ['pwa', 'learning'],
   },
 ];
@@ -150,6 +185,22 @@ const experience = [
         <span class="stat-label">engineer · MSc student</span>
       </div>
     </div>
+
+    <div class="terminal" aria-hidden="true">
+      <div class="terminal-bar">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+        <span class="terminal-title">zsh</span>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-line">
+          <span class="prompt">~</span>
+          <span class="cmd" id="terminal-cmd"></span><span class="cursor">▌</span>
+        </div>
+        <div class="terminal-output" id="terminal-output"></div>
+      </div>
+    </div>
   </section>
 
   <!-- Featured Projects -->
@@ -222,6 +273,64 @@ const experience = [
     </div>
   </section>
 
+  <!-- Tech Stack -->
+  <section class="stack container">
+    <p class="section-label">Tech Stack</p>
+    <div class="stack-grid">
+      <div class="stack-group">
+        <span class="stack-category">Languages</span>
+        <div class="stack-items">
+          <div class="stack-item">
+            <svg role="img" viewBox="0 0 24 24" class="si-icon"><path d={siRust.path}/></svg>
+            Rust
+          </div>
+          <div class="stack-item">
+            <svg role="img" viewBox="0 0 24 24" class="si-icon"><path d={siTypescript.path}/></svg>
+            TypeScript
+          </div>
+          <div class="stack-item">
+            <svg role="img" viewBox="0 0 24 24" class="si-icon"><path d={siPython.path}/></svg>
+            Python
+          </div>
+        </div>
+      </div>
+      <div class="stack-group">
+        <span class="stack-category">Frameworks</span>
+        <div class="stack-items">
+          <div class="stack-item">
+            <svg role="img" viewBox="0 0 24 24" class="si-icon"><path d={siSpring.path}/></svg>
+            Spring Boot
+          </div>
+          <div class="stack-item">
+            <svg role="img" viewBox="0 0 24 24" class="si-icon"><path d={siNodedotjs.path}/></svg>
+            Node.js
+          </div>
+          <div class="stack-item">
+            <svg role="img" viewBox="0 0 24 24" class="si-icon"><path d={siAngular.path}/></svg>
+            Angular
+          </div>
+        </div>
+      </div>
+      <div class="stack-group">
+        <span class="stack-category">DevOps</span>
+        <div class="stack-items">
+          <div class="stack-item">
+            <svg role="img" viewBox="0 0 24 24" class="si-icon"><path d={siDocker.path}/></svg>
+            Docker
+          </div>
+          <div class="stack-item">
+            <svg role="img" viewBox="0 0 24 24" class="si-icon"><path d={siGit.path}/></svg>
+            Git
+          </div>
+          <div class="stack-item">
+            <svg role="img" viewBox="0 0 24 24" class="si-icon"><path d={siLinux.path}/></svg>
+            Linux
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Experience -->
   <section class="experience container">
     <p class="section-label">Experience &amp; Education</p>
@@ -245,24 +354,25 @@ const experience = [
 
   <!-- Writing -->
   {
-    posts.length > 0 && (
+    postsWithMeta.length > 0 && (
       <section class="writing container">
         <div class="writing-header">
           <p class="section-label">Writing</p>
-          <a href="/blog" class="view-all">
-            All posts →
-          </a>
+          <a href="/blog" class="view-all">All posts →</a>
         </div>
         <div class="post-list">
-          {posts.map((post) => (
+          {postsWithMeta.map(({ post, mins }) => (
             <a href={`/blog/${post.id}`} class="post-item">
-              <span class="post-date">
-                {post.data.pubDate.toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-                })}
-              </span>
+              <div class="post-item-meta">
+                <span class="post-date">
+                  {post.data.pubDate.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </span>
+                <span class="post-read">{mins} min read</span>
+              </div>
               <p class="post-title">{post.data.title}</p>
               <p class="post-desc">{post.data.description}</p>
             </a>
@@ -639,13 +749,25 @@ const experience = [
     opacity: 0.75;
   }
 
-  .post-date {
-    display: block;
-    font-size: 0.78rem;
-    color: var(--fg-subtle);
+  .post-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     margin-bottom: 0.2rem;
   }
 
+  .post-date {
+    font-size: 0.78rem;
+    color: var(--fg-subtle);
+  }
+
+  .post-read {
+    font-size: 0.72rem;
+    color: var(--fg-subtle);
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+  }
   .post-title {
     font-size: 0.975rem;
     font-weight: 500;
@@ -656,4 +778,191 @@ const experience = [
     font-size: 0.875rem;
     color: var(--fg-muted);
   }
+
+  /* Tech Stack */
+  .stack { margin: 4rem 0; }
+
+  .stack-grid {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .stack-group { flex: 1; min-width: 160px; }
+
+  .stack-category {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-subtle);
+    margin-bottom: 0.75rem;
+  }
+
+  .stack-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .stack-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    font-weight: 450;
+  }
+
+  .si-icon {
+    width: 18px;
+    height: 18px;
+    fill: var(--fg-muted);
+    flex-shrink: 0;
+  }
+
+  /* Terminal */
+  .terminal {
+    margin-top: 2.5rem;
+    background: #1a1a1e;
+    border-radius: 10px;
+    overflow: hidden;
+    max-width: 540px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+    font-size: 0.82rem;
+  }
+
+  .terminal-bar {
+    background: #2a2a2e;
+    padding: 0.6rem 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+  .dot-red { background: #ff5f57; }
+  .dot-yellow { background: #febc2e; }
+  .dot-green { background: #28c840; }
+
+  .terminal-title {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: #666;
+    margin-right: auto;
+    transform: translateX(-10px);
+  }
+
+  .terminal-body {
+    padding: 0.9rem 1rem 1.1rem;
+    min-height: 90px;
+  }
+
+  .terminal-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #e0e0e4;
+    line-height: 1.6;
+  }
+
+  .prompt {
+    color: #3b82f6;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .cmd { color: #e0e0e4; }
+
+  .cursor {
+    color: #3b82f6;
+    animation: blink 1s step-end infinite;
+    line-height: 1;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .terminal-output {
+    margin-top: 0.3rem;
+    color: #9898a4;
+    line-height: 1.6;
+    min-height: 1.6em;
+  }
+
+  .terminal-output .ok { color: #28c840; }
+  .terminal-output .num { color: #3b82f6; }
 </style>
+
+<script>
+  const sequences = [
+    {
+      cmd: 'glow research "Wasm runtime options"',
+      output: ['Searching notes... <span class="num">3</span> relevant entries found', '→ Generating summary with Ember...'],
+    },
+    {
+      cmd: 'mind search "SAP BTP deployment"',
+      output: ['<span class="ok">✓</span> 2 results  <span class="num">0.84</span> similarity'],
+    },
+    {
+      cmd: 'glow review --file src/main.rs',
+      output: ['<span class="ok">✓</span> No critical issues  <span class="num">2</span> suggestions'],
+    },
+  ];
+
+  let seqIdx = 0;
+
+  function sleep(ms: number) {
+    return new Promise<void>(r => setTimeout(r, ms));
+  }
+
+  async function typeText(el: HTMLElement, text: string, speed = 42) {
+    el.textContent = '';
+    for (const ch of text) {
+      el.textContent += ch;
+      await sleep(speed);
+    }
+  }
+
+  async function runSequence() {
+    const cmdEl = document.getElementById('terminal-cmd') as HTMLElement;
+    const outEl = document.getElementById('terminal-output') as HTMLElement;
+    if (!cmdEl || !outEl) return;
+
+    while (true) {
+      const { cmd, output } = sequences[seqIdx % sequences.length];
+      seqIdx++;
+
+      outEl.innerHTML = '';
+      await typeText(cmdEl, cmd, 38);
+      await sleep(350);
+
+      for (const line of output) {
+        const p = document.createElement('div');
+        p.innerHTML = line;
+        outEl.appendChild(p);
+        await sleep(300);
+      }
+
+      await sleep(2800);
+
+      // clear
+      for (let i = cmdEl.textContent!.length; i >= 0; i--) {
+        cmdEl.textContent = cmdEl.textContent!.slice(0, i);
+        await sleep(18);
+      }
+      outEl.innerHTML = '';
+      await sleep(400);
+    }
+  }
+
+  runSequence();
+</script>
