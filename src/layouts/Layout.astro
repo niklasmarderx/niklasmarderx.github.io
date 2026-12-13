@@ -219,10 +219,17 @@ const ogImageURL = new URL(ogImage, Astro.site);
           window.scrollTo({ top: 0, behavior: 'smooth' })
         );
 
+        // Fade-in: synchronously reveal in-viewport elements, observe below-fold
         const observer = new IntersectionObserver((entries) => {
           entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
         }, { threshold: 0.08 });
-        document.querySelectorAll('.fade-in:not(.visible)').forEach(el => observer.observe(el));
+        document.querySelectorAll<HTMLElement>('.fade-in:not(.visible)').forEach(el => {
+          if (el.getBoundingClientRect().top < window.innerHeight + 60) {
+            el.classList.add('visible');
+          } else {
+            observer.observe(el);
+          }
+        });
 
         document.getElementById('search-trigger')?.addEventListener('click', openSearch);
         document.getElementById('search-backdrop')?.addEventListener('click', closeSearch);

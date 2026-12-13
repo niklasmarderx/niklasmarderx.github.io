@@ -1078,6 +1078,8 @@ const experience = [
   ];
 
   let seqIdx = 0;
+  let __gen = 0; // generation counter — incremented on every page-load, cancels old loops
+
   function sleep(ms: number) { return new Promise<void>(r => setTimeout(r, ms)); }
 
   async function typeText(el: HTMLElement, text: string, speed = 42) {
@@ -1085,20 +1087,26 @@ const experience = [
     for (const ch of text) { el.textContent += ch; await sleep(speed); }
   }
 
-  async function runSequence() {
+  async function runSequence(gen: number) {
     const cmdEl = document.getElementById('terminal-cmd') as HTMLElement;
     const outEl = document.getElementById('terminal-output') as HTMLElement;
     if (!cmdEl || !outEl) return;
-    while (true) {
+    while (__gen === gen) {
       const { cmd, output } = sequences[seqIdx % sequences.length]; seqIdx++;
       outEl.innerHTML = '';
       await typeText(cmdEl, cmd, 38);
+      if (__gen !== gen) break;
       await sleep(350);
       for (const line of output) {
+        if (__gen !== gen) break;
         const p = document.createElement('div'); p.innerHTML = line; outEl.appendChild(p); await sleep(300);
       }
+      if (__gen !== gen) break;
       await sleep(2800);
-      for (let i = cmdEl.textContent!.length; i >= 0; i--) { cmdEl.textContent = cmdEl.textContent!.slice(0, i); await sleep(18); }
+      for (let i = cmdEl.textContent!.length; i >= 0; i--) {
+        if (__gen !== gen) break;
+        cmdEl.textContent = cmdEl.textContent!.slice(0, i); await sleep(18);
+      }
       outEl.innerHTML = '';
       await sleep(400);
     }
@@ -1111,23 +1119,30 @@ const experience = [
     'Open source contributor',
   ];
 
-  async function runTypewriter() {
+  async function runTypewriter(gen: number) {
     const roleEl = document.getElementById('hero-role');
     if (!roleEl) return;
     roleEl.textContent = '';
     let ri = 0;
-    while (document.getElementById('hero-role')) {
+    while (__gen === gen) {
       const r = roles[ri % roles.length]; ri++;
-      for (const ch of r) { roleEl.textContent += ch; await sleep(55); }
+      for (const ch of r) {
+        if (__gen !== gen) return;
+        roleEl.textContent += ch; await sleep(55);
+      }
       await sleep(2200);
-      while (roleEl.textContent!.length) { roleEl.textContent = roleEl.textContent!.slice(0, -1); await sleep(28); }
+      while (roleEl.textContent!.length && __gen === gen) {
+        roleEl.textContent = roleEl.textContent!.slice(0, -1); await sleep(28);
+      }
       await sleep(400);
     }
   }
 
   document.addEventListener('astro:page-load', () => {
-    if (document.getElementById('terminal-cmd')) runSequence();
-    if (document.getElementById('hero-role')) runTypewriter();
+    __gen++;
+    const gen = __gen;
+    if (document.getElementById('terminal-cmd')) runSequence(gen);
+    if (document.getElementById('hero-role')) runTypewriter(gen);
 
     // Animated counters
     const counters = document.querySelectorAll<HTMLElement>('[data-count]');

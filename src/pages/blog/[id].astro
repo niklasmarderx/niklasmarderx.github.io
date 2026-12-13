@@ -532,16 +532,26 @@ const tocHeadings = headings.filter(h => h.depth <= 3);
 </style>
 
 <script>
+  let __blogCleanup: (() => void) | null = null;
+
+  document.addEventListener('astro:before-swap', () => {
+    if (__blogCleanup) { __blogCleanup(); __blogCleanup = null; }
+  });
+
   function setup() {
+    const cleanups: (() => void)[] = [];
+
     // Reading progress
     const bar = document.getElementById('progress-bar');
     const article = document.querySelector('article');
     if (bar && article) {
-      window.addEventListener('scroll', () => {
+      const onScroll = () => {
         const { top, height } = article.getBoundingClientRect();
         const pct = Math.min(100, Math.max(0, (-top / (height - window.innerHeight)) * 100));
         bar.style.width = pct + '%';
-      }, { passive: true });
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      cleanups.push(() => window.removeEventListener('scroll', onScroll));
     }
 
     // Code copy buttons
@@ -583,8 +593,11 @@ const tocHeadings = headings.filter(h => h.depth <= 3);
         });
       };
       window.addEventListener('scroll', setActive, { passive: true });
+      cleanups.push(() => window.removeEventListener('scroll', setActive));
       setActive();
     }
+
+    __blogCleanup = () => cleanups.forEach(c => c());
   }
 
   document.addEventListener('astro:page-load', setup);
