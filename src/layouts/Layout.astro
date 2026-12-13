@@ -188,22 +188,19 @@ const ogImageURL = new URL(ogImage, Astro.site);
         document.head.appendChild(link);
       }
 
-      function openSearch() {
+      async function openSearch() {
         loadPfCss();
         const modal = document.getElementById('search-modal');
         if (!modal) return;
         modal.classList.add('open');
         if (!__pf) {
           const pfUrl = location.origin + '/pagefind/pagefind-ui.js';
-          import(/* @vite-ignore */ pfUrl).then(({ PagefindUI }: any) => {
-            __pf = new PagefindUI({
-              element: '#pagefind-search',
-              showImages: false,
-              resetStyles: false,
-            });
-          });
+          const { PagefindUI } = await (import as any)(/* @vite-ignore */ pfUrl);
+          __pf = new PagefindUI({ element: '#pagefind-search', showImages: false });
+          await new Promise(r => setTimeout(r, 80));
         }
-        setTimeout(() => (modal.querySelector('input') as HTMLInputElement)?.focus(), 100);
+        const input = modal.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type=search], input[type=text]');
+        input?.focus();
       }
       function closeSearch() { document.getElementById('search-modal')?.classList.remove('open'); }
 
@@ -572,6 +569,7 @@ const ogImageURL = new URL(ogImage, Astro.site);
   .search-backdrop {
     position: absolute;
     inset: 0;
+    z-index: 0;
     background: rgba(0,0,0,0.5);
     backdrop-filter: blur(2px);
   }
