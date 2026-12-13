@@ -148,61 +148,77 @@ const ogImageURL = new URL(ogImage, Astro.site);
     </div>
 
     <script>
-      document.getElementById('theme-toggle')?.addEventListener('click', () => {
-        const root = document.documentElement;
-        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        try {
-          localStorage.setItem('theme', next);
-        } catch (e) {}
-      });
+      let __globalListeners = false;
+      let __pf: any = null;
 
-      // Back to top
-      const btn = document.getElementById('back-to-top');
-      window.addEventListener('scroll', () => {
-        btn?.classList.toggle('visible', window.scrollY > 400);
-      }, { passive: true });
-      btn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-      // Scroll-in animations
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
-      }, { threshold: 0.08 });
-      document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
-      // Search (Pagefind)
-      const modal = document.getElementById('search-modal');
-      const backdrop = document.getElementById('search-backdrop');
-      const trigger = document.getElementById('search-trigger');
-
-      async function openSearch() {
+      function openSearch() {
+        const modal = document.getElementById('search-modal');
         if (!modal) return;
         modal.classList.add('open');
-        if (!(window as any).__pagefindUI) {
+        if (!__pf) {
           const pfUrl = location.origin + '/pagefind/pagefind-ui.js';
-          const { PagefindUI } = await import(/* @vite-ignore */ pfUrl);
-          (window as any).__pagefindUI = new PagefindUI({ element: '#pagefind-search', showImages: false });
+          import(/* @vite-ignore */ pfUrl).then(({ PagefindUI }: any) => {
+            __pf = new PagefindUI({ element: '#pagefind-search', showImages: false });
+          });
         }
-        setTimeout(() => modal.querySelector('input')?.focus(), 50);
+        setTimeout(() => (modal.querySelector('input') as HTMLInputElement)?.focus(), 50);
       }
-      function closeSearch() { modal?.classList.remove('open'); }
+      function closeSearch() { document.getElementById('search-modal')?.classList.remove('open'); }
 
-      trigger?.addEventListener('click', openSearch);
-      backdrop?.addEventListener('click', closeSearch);
-      window.addEventListener('keydown', e => {
-        if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
-        if (e.key === 'Escape') closeSearch();
-      });
+      function setupPage() {
+        // Theme toggle
+        document.getElementById('theme-toggle')?.addEventListener('click', () => {
+          const root = document.documentElement;
+          const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('theme', next); } catch (e) {}
+        });
 
-      // Mobile nav
-      const hamburger = document.getElementById('hamburger');
-      const navLinks = document.querySelector('.nav-links') as HTMLElement | null;
-      hamburger?.addEventListener('click', () => {
-        const open = navLinks?.classList.toggle('open');
-        hamburger.setAttribute('aria-expanded', String(open));
-      });
-      document.querySelectorAll('.nav-links a').forEach(a => {
-        a.addEventListener('click', () => { navLinks?.classList.remove('open'); hamburger?.setAttribute('aria-expanded', 'false'); });
+        // Back to top click
+        document.getElementById('back-to-top')?.addEventListener('click', () =>
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        );
+
+        // Fade-in observer (only observe elements not yet visible)
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+        }, { threshold: 0.08 });
+        document.querySelectorAll('.fade-in:not(.visible)').forEach(el => observer.observe(el));
+
+        // Search
+        document.getElementById('search-trigger')?.addEventListener('click', openSearch);
+        document.getElementById('search-backdrop')?.addEventListener('click', closeSearch);
+
+        // Mobile nav hamburger
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.querySelector('.nav-links') as HTMLElement | null;
+        hamburger?.addEventListener('click', () => {
+          const open = navLinks?.classList.toggle('open');
+          hamburger.setAttribute('aria-expanded', String(open));
+        });
+        document.querySelectorAll('.nav-links a').forEach(a => {
+          a.addEventListener('click', () => {
+            navLinks?.classList.remove('open');
+            hamburger?.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      function setupGlobalListeners() {
+        if (__globalListeners) return;
+        __globalListeners = true;
+        window.addEventListener('scroll', () => {
+          document.getElementById('back-to-top')?.classList.toggle('visible', window.scrollY > 400);
+        }, { passive: true });
+        window.addEventListener('keydown', e => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+          if (e.key === 'Escape') closeSearch();
+        });
+      }
+
+      document.addEventListener('astro:page-load', () => {
+        setupPage();
+        setupGlobalListeners();
       });
     </script>
   </body>
