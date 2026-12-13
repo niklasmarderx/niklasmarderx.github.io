@@ -50,20 +50,22 @@ const allTags = [...new Set(posts.flatMap(p => p.data.tags ?? []))].sort();
 </Layout>
 
 <script>
-  const btns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-  const items = document.querySelectorAll<HTMLElement>('.post-item');
-
-  btns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const tag = btn.dataset.tag!;
-      items.forEach(item => {
-        const tags = item.dataset.tags?.split(',') ?? [];
-        item.style.display = (tag === 'all' || tags.includes(tag)) ? '' : 'none';
+  function setup() {
+    const btns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+    const items = document.querySelectorAll<HTMLElement>('.post-item');
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tag = btn.dataset.tag!;
+        items.forEach(item => {
+          const tags = item.dataset.tags?.split(',') ?? [];
+          item.style.display = (tag === 'all' || tags.includes(tag)) ? '' : 'none';
+        });
       });
     });
-  });
+  }
+  document.addEventListener('astro:page-load', setup);
 </script>
 
 <style>

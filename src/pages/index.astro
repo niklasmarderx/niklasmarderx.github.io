@@ -1078,72 +1078,55 @@ const experience = [
   ];
 
   let seqIdx = 0;
-
-  function sleep(ms: number) {
-    return new Promise<void>(r => setTimeout(r, ms));
-  }
+  function sleep(ms: number) { return new Promise<void>(r => setTimeout(r, ms)); }
 
   async function typeText(el: HTMLElement, text: string, speed = 42) {
     el.textContent = '';
-    for (const ch of text) {
-      el.textContent += ch;
-      await sleep(speed);
-    }
+    for (const ch of text) { el.textContent += ch; await sleep(speed); }
   }
 
   async function runSequence() {
     const cmdEl = document.getElementById('terminal-cmd') as HTMLElement;
     const outEl = document.getElementById('terminal-output') as HTMLElement;
     if (!cmdEl || !outEl) return;
-
     while (true) {
-      const { cmd, output } = sequences[seqIdx % sequences.length];
-      seqIdx++;
-
+      const { cmd, output } = sequences[seqIdx % sequences.length]; seqIdx++;
       outEl.innerHTML = '';
       await typeText(cmdEl, cmd, 38);
       await sleep(350);
-
       for (const line of output) {
-        const p = document.createElement('div');
-        p.innerHTML = line;
-        outEl.appendChild(p);
-        await sleep(300);
+        const p = document.createElement('div'); p.innerHTML = line; outEl.appendChild(p); await sleep(300);
       }
-
       await sleep(2800);
-
-      // clear
-      for (let i = cmdEl.textContent!.length; i >= 0; i--) {
-        cmdEl.textContent = cmdEl.textContent!.slice(0, i);
-        await sleep(18);
-      }
+      for (let i = cmdEl.textContent!.length; i >= 0; i--) { cmdEl.textContent = cmdEl.textContent!.slice(0, i); await sleep(18); }
       outEl.innerHTML = '';
       await sleep(400);
     }
   }
 
-  runSequence();
-
-  // Hero role typewriter
   const roles = [
     'Software Engineer @ SAP',
     'Building AI tools in Rust',
     'MSc Student @ Uni Potsdam',
     'Open source contributor',
   ];
-  const roleEl = document.getElementById('hero-role');
-  if (roleEl) {
+
+  async function runTypewriter() {
+    const roleEl = document.getElementById('hero-role');
+    if (!roleEl) return;
+    roleEl.textContent = '';
     let ri = 0;
-    async function typeRole() {
-      while (true) {
-        const r = roles[ri % roles.length]; ri++;
-        for (const ch of r) { roleEl.textContent += ch; await new Promise(res => setTimeout(res, 55)); }
-        await new Promise(res => setTimeout(res, 2200));
-        while (roleEl.textContent!.length) { roleEl.textContent = roleEl.textContent!.slice(0, -1); await new Promise(res => setTimeout(res, 28)); }
-        await new Promise(res => setTimeout(res, 400));
-      }
+    while (document.getElementById('hero-role')) {
+      const r = roles[ri % roles.length]; ri++;
+      for (const ch of r) { roleEl.textContent += ch; await sleep(55); }
+      await sleep(2200);
+      while (roleEl.textContent!.length) { roleEl.textContent = roleEl.textContent!.slice(0, -1); await sleep(28); }
+      await sleep(400);
     }
-    typeRole();
   }
+
+  document.addEventListener('astro:page-load', () => {
+    if (document.getElementById('terminal-cmd')) runSequence();
+    if (document.getElementById('hero-role')) runTypewriter();
+  });
 </script>
