@@ -86,6 +86,35 @@ const skills = {
       </div>
     </div>
 
+    <!-- Thesis -->
+    <div class="cv-section">
+      <p class="section-label">Master's Thesis</p>
+      <div class="thesis-card">
+        <div class="thesis-header">
+          <div class="thesis-grade">1,0</div>
+          <div>
+            <p class="thesis-title">
+              Process Coherence as a Design and Evaluation Criterion of Enterprise System Architectures
+            </p>
+            <p class="thesis-meta">University of Potsdam · MSc Business Informatics · 2025</p>
+          </div>
+        </div>
+        <p class="thesis-desc">
+          Investigated process coherence as a novel design and evaluation criterion for Enterprise
+          Software Architectures (ESA). Analyzed how distributed enterprise systems can maintain
+          coherent process execution across architectural boundaries and developed a framework for
+          assessing architectural coherence in practice.
+        </p>
+        <div class="thesis-tags">
+          <span class="tag">Process Coherence</span>
+          <span class="tag">Enterprise Architecture</span>
+          <span class="tag">Distributed Systems</span>
+          <span class="tag">ESA Evaluation</span>
+          <a href="https://orcid.org/0009-0001-7763-8358" target="_blank" rel="noopener" class="tag thesis-orcid">ORCID ↗</a>
+        </div>
+      </div>
+    </div>
+
     <!-- Education -->
     <div class="cv-section">
       <p class="section-label">Education</p>
@@ -293,5 +322,73 @@ const skills = {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
+  }
+
+  /* Thesis card */
+  .thesis-card {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    background: var(--bg-card);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .thesis-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .thesis-grade {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-subtle);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.3rem 0.75rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+
+  .thesis-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--fg);
+    line-height: 1.4;
+    margin-bottom: 0.3rem;
+  }
+
+  .thesis-meta {
+    font-size: 0.82rem;
+    color: var(--fg-subtle);
+  }
+
+  .thesis-desc {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    line-height: 1.65;
+    max-width: 580px;
+  }
+
+  .thesis-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .thesis-orcid {
+    color: var(--accent);
+    background: var(--accent-subtle);
+    border-color: transparent;
+    text-decoration: none;
+  }
+
+  .thesis-orcid:hover {
+    opacity: 0.8;
   }
 </style>
