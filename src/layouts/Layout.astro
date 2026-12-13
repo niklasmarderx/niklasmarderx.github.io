@@ -177,7 +177,10 @@ const ogImageURL = new URL(ogImage, Astro.site);
       });
 
       // Reset Pagefind instance after navigation (new DOM element)
-      document.addEventListener('astro:after-swap', () => { __pf = null; });
+      document.addEventListener('astro:after-swap', () => {
+        __pf = null;
+        __pfCssLoaded = false; // <head> was swapped, re-add CSS on next open
+      });
 
       function loadPfCss() {
         if (__pfCssLoaded) return;
@@ -195,15 +198,22 @@ const ogImageURL = new URL(ogImage, Astro.site);
         modal.classList.add('open');
         if (!__pf) {
           const pfUrl = location.origin + '/pagefind/pagefind-ui.js';
-          await new Promise<void>(resolve => {
-            import(/* @vite-ignore */ pfUrl as any).then(({ PagefindUI }: any) => {
-              __pf = new PagefindUI({ element: '#pagefind-search', showImages: false });
-              resolve();
-            });
+          const ok = await new Promise<boolean>(resolve => {
+            import(/* @vite-ignore */ pfUrl as any)
+              .then(({ PagefindUI }: any) => {
+                __pf = new PagefindUI({ element: '#pagefind-search', showImages: false });
+                resolve(true);
+              })
+              .catch(() => resolve(false));
           });
-          await new Promise(r => setTimeout(r, 80));
+          if (!ok) return;
         }
-        modal.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type=search], input')?.focus();
+        // Poll up to 500ms for Pagefind to render its input
+        for (let i = 0; i < 10; i++) {
+          const inp = modal.querySelector<HTMLInputElement>('.pagefind-ui__search-input, input[type=search], input');
+          if (inp) { inp.focus(); return; }
+          await new Promise(r => setTimeout(r, 50));
+        }
       }
       function closeSearch() { document.getElementById('search-modal')?.classList.remove('open'); }
 
