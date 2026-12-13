@@ -150,23 +150,46 @@ const ogImageURL = new URL(ogImage, Astro.site);
     <script>
       let __globalListeners = false;
       let __pf: any = null;
+      let __pfCssLoaded = false;
+
+      // Fix theme across ClientRouter navigations
+      document.addEventListener('astro:before-swap', (e: any) => {
+        const theme = document.documentElement.getAttribute('data-theme');
+        if (theme) e.newDocument.documentElement.setAttribute('data-theme', theme);
+      });
+
+      // Reset Pagefind instance after navigation (new DOM element)
+      document.addEventListener('astro:after-swap', () => { __pf = null; });
+
+      function loadPfCss() {
+        if (__pfCssLoaded) return;
+        __pfCssLoaded = true;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = '/pagefind/pagefind-ui.css';
+        document.head.appendChild(link);
+      }
 
       function openSearch() {
+        loadPfCss();
         const modal = document.getElementById('search-modal');
         if (!modal) return;
         modal.classList.add('open');
         if (!__pf) {
           const pfUrl = location.origin + '/pagefind/pagefind-ui.js';
           import(/* @vite-ignore */ pfUrl).then(({ PagefindUI }: any) => {
-            __pf = new PagefindUI({ element: '#pagefind-search', showImages: false });
+            __pf = new PagefindUI({
+              element: '#pagefind-search',
+              showImages: false,
+              resetStyles: false,
+            });
           });
         }
-        setTimeout(() => (modal.querySelector('input') as HTMLInputElement)?.focus(), 50);
+        setTimeout(() => (modal.querySelector('input') as HTMLInputElement)?.focus(), 100);
       }
       function closeSearch() { document.getElementById('search-modal')?.classList.remove('open'); }
 
       function setupPage() {
-        // Theme toggle
         document.getElementById('theme-toggle')?.addEventListener('click', () => {
           const root = document.documentElement;
           const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -174,22 +197,18 @@ const ogImageURL = new URL(ogImage, Astro.site);
           try { localStorage.setItem('theme', next); } catch (e) {}
         });
 
-        // Back to top click
         document.getElementById('back-to-top')?.addEventListener('click', () =>
           window.scrollTo({ top: 0, behavior: 'smooth' })
         );
 
-        // Fade-in observer (only observe elements not yet visible)
         const observer = new IntersectionObserver((entries) => {
           entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
         }, { threshold: 0.08 });
         document.querySelectorAll('.fade-in:not(.visible)').forEach(el => observer.observe(el));
 
-        // Search
         document.getElementById('search-trigger')?.addEventListener('click', openSearch);
         document.getElementById('search-backdrop')?.addEventListener('click', closeSearch);
 
-        // Mobile nav hamburger
         const hamburger = document.getElementById('hamburger');
         const navLinks = document.querySelector('.nav-links') as HTMLElement | null;
         hamburger?.addEventListener('click', () => {
@@ -549,11 +568,15 @@ const ogImageURL = new URL(ogImage, Astro.site);
     box-shadow: 0 20px 60px rgba(0,0,0,0.3);
   }
   /* Pagefind UI overrides */
-  .search-box :global(.pagefind-ui) { --pagefind-ui-scale: 0.9; }
-  .search-box :global(.pagefind-ui__search-input) {
-    background: var(--bg-card) !important;
-    color: var(--fg) !important;
-    border-color: var(--border) !important;
+  .search-box :global(.pagefind-ui) {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--fg);
+    --pagefind-ui-background: var(--bg-card);
+    --pagefind-ui-border: var(--border);
+    --pagefind-ui-tag: var(--bg-subtle);
+    --pagefind-ui-border-radius: 8px;
+    --pagefind-ui-font: 'Inter', system-ui, sans-serif;
   }
 
   /* Scroll-in animations */
