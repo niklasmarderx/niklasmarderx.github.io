@@ -2,19 +2,19 @@
 import Layout from '../layouts/Layout.astro';
 
 const repos = [
-  { name: 'Ember', lang: 'Rust', desc: 'AI agent framework — blazing-fast infrastructure for running and coordinating AI agents in production.', tags: ['agent', 'framework', 'async'] },
-  { name: 'rune', lang: 'Rust', desc: 'Lightweight scripting language runtime for embedding dynamic logic in Rust applications.', tags: ['language', 'runtime', 'interpreter'] },
-  { name: 'context-rs', lang: 'Rust', desc: 'Context management library for LLM applications — handles token budgets, truncation, and message windowing.', tags: ['llm', 'context', 'library'] },
-  { name: 'hotswap', lang: 'Rust', desc: 'Hot-reload library for Rust — swap out logic at runtime without restarting your process.', tags: ['hot-reload', 'plugin', 'library'] },
-  { name: 'patchwork', lang: 'Rust', desc: 'Declarative patch/diff tool for structured data. Compose and apply patches to JSON/TOML/YAML.', tags: ['diff', 'patch', 'cli'] },
-  { name: 'mind', lang: 'TypeScript', desc: 'Semantic memory tool — Ollama embeddings + SQLite, exposed as an MCP server and CLI.', tags: ['ai', 'embeddings', 'mcp'] },
-  { name: 'glow', lang: 'TypeScript', desc: 'Personal AI dev-tool hub — wraps Ember, agentcron, notemind, gh, and mind into one CLI.', tags: ['cli', 'ai', 'tooling'] },
-  { name: 'agentcron', lang: 'TypeScript', desc: 'Cron-driven AI agent scheduler — run prompts on a schedule, pipe results to actions.', tags: ['agent', 'cron', 'automation'] },
-  { name: 'notemind', lang: 'TypeScript', desc: 'Note-taking CLI with smart tagging and full-text search, backed by SQLite.', tags: ['notes', 'cli', 'sqlite'] },
-  { name: 'TypeCraft', lang: 'TypeScript', desc: 'Browser-based typing trainer with custom lessons, stats, and dark mode.', tags: ['app', 'web', 'game'] },
-  { name: 'recall', lang: 'TypeScript', desc: 'Spaced-repetition flashcard system for the terminal — learn anything from the command line.', tags: ['cli', 'learning', 'spaced-repetition'] },
-  { name: 'revscope', lang: 'TypeScript', desc: 'Code review assistant — analyses diffs and suggests improvements using LLMs.', tags: ['ai', 'code-review', 'cli'] },
-  { name: 'toolbelt', lang: 'TypeScript', desc: 'Collection of composable CLI utilities — shared utilities used across the ecosystem.', tags: ['library', 'cli', 'utilities'] },
+  { name: 'revscope', lang: 'Java', desc: 'Web dashboard for Ghidra-powered reverse engineering — Spring Boot 4 (Java 21) drives Ghidra headless; Angular UI with decompiled C, call graph and AI-assisted function naming.', tags: ['java', 'angular', 'ai'] },
+  { name: 'mcp-inspector', lang: 'TypeScript', desc: 'Browser-based debugger for MCP servers — connect, browse tools, call them and inspect responses. Runs as a hosted web app.', tags: ['mcp', 'angular', 'devtools'] },
+  { name: 'ngx-mcp', lang: 'TypeScript', desc: 'Angular client library for the Model Context Protocol with Observables and Signals. Published on npm.', tags: ['angular', 'mcp', 'library'] },
+  { name: 'Ember', lang: 'Rust', desc: 'AI agent framework written in Rust — simple, fast and extensible.', tags: ['agent', 'framework', 'rust'] },
+  { name: 'rune', lang: 'Rust', desc: 'AI coding agent CLI for Claude, built on claw-code and extended.', tags: ['agent', 'cli', 'claude'] },
+  { name: 'toolbelt', lang: 'TypeScript', desc: 'Personal MCP server exposing GitHub, notes and HTTP tools to any AI coding agent.', tags: ['mcp', 'server', 'tools'] },
+  { name: 'agentcron', lang: 'TypeScript', desc: 'Scheduled LLM automation — YAML jobs gather context, summarize with an LLM and deliver to console, file or webhook.', tags: ['agent', 'cron', 'automation'] },
+  { name: 'notemind', lang: 'TypeScript', desc: 'Local-first automation for a markdown notes folder — summaries, keyword tags, cross-links and a daily digest.', tags: ['notes', 'llm', 'automation'] },
+  { name: 'recall', lang: 'Rust', desc: 'Local-first long-term memory for AI coding agents over MCP — SQLite FTS5.', tags: ['mcp', 'memory', 'sqlite'] },
+  { name: 'context-rs', lang: 'Rust', desc: 'Splits codebases into LLM-friendly context windows.', tags: ['llm', 'context', 'library'] },
+  { name: 'patchwork', lang: 'Rust', desc: 'Understand and apply diffs — context-aware, colored output.', tags: ['diff', 'patch', 'cli'] },
+  { name: 'hotswap', lang: 'Rust', desc: 'Zero-downtime config & env reloader — watch files, validate, and signal processes.', tags: ['config', 'reload', 'cli'] },
+  { name: 'TypeCraft', lang: 'TypeScript', desc: 'Typing trainer for programmers with Code Playground, Git/Vim/Regex training, gamification and PWA support.', tags: ['app', 'web', 'pwa'] },
 ];
 
 async function fetchRepoData(name: string): Promise<{ stars: number; pushedAt: string | null }> {

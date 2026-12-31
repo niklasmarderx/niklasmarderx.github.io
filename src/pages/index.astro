@@ -61,7 +61,9 @@ async function fetchStars(repo: string): Promise<number> {
   }
 }
 
-const [emberStars, runeStars, typecraftStars] = await Promise.all([
+const [revscopeStars, inspectorStars, emberStars, runeStars, typecraftStars] = await Promise.all([
+  fetchStars('revscope'),
+  fetchStars('mcp-inspector'),
   fetchStars('Ember'),
   fetchStars('rune'),
   fetchStars('TypeCraft'),
@@ -69,64 +71,79 @@ const [emberStars, runeStars, typecraftStars] = await Promise.all([
 
 const featured = [
   {
-    name: 'Ember',
-    tagline: 'AI agent framework · Rust',
+    name: 'revscope',
+    tagline: 'Reverse engineering dashboard · Java + Angular',
     description:
-      'Blazing-fast infrastructure layer for running and coordinating AI agents in production. Built for speed and extensibility from first principles.',
-    lang: 'Rust',
-    stars: emberStars,
-    url: 'https://github.com/niklasmarderx/Ember',
-    tags: ['agent', 'framework', 'async'],
+      'Web dashboard for Ghidra-powered reverse engineering. A Spring Boot 4 (Java 21) backend drives Ghidra headless; the Angular frontend explores functions, decompiled C, strings, imports and the call graph.',
+    lang: 'Java',
+    stars: revscopeStars,
+    url: 'https://github.com/niklasmarderx/revscope',
+    tags: ['java', 'spring-boot', 'angular'],
     highlights: [
-      'Composable tool and agent API',
-      'Streaming and non-streaming LLM calls',
-      'Production-ready error handling and retries',
+      'Real headless Ghidra integration (tested on Ghidra 11.4.3)',
+      'AI-assisted function naming via Claude',
+      'Persistence with JPA + H2, Docker image bundling Ghidra',
     ],
   },
   {
-    name: 'rune',
-    tagline: 'AI coding agent CLI · Rust',
+    name: 'mcp-inspector',
+    tagline: 'MCP debugger · Angular',
     description:
-      'High-performance, ground-up agentic harness for Claude — built entirely in Rust for speed, safety, and full control over context, tools, and execution.',
-    lang: 'Rust',
-    stars: runeStars,
-    url: 'https://github.com/niklasmarderx/rune',
-    tags: ['agent', 'cli', 'claude'],
+      'Browser-based debugger for Model Context Protocol servers: connect, browse every tool with its schema, call it with an auto-generated form and inspect the response. Nothing to install.',
+    lang: 'TypeScript',
+    stars: inspectorStars,
+    url: 'https://github.com/niklasmarderx/mcp-inspector',
+    tags: ['mcp', 'angular', 'devtools'],
     highlights: [
-      'Independent Anthropic API integration',
-      'Extensible tool and permission system',
-      'Minimal dependencies, single binary',
+      'Live on GitHub Pages',
+      'Built on my npm library ngx-mcp',
+      'Schema-driven argument forms',
+    ],
+  },
+  {
+    name: 'Ember',
+    tagline: 'AI agent framework · Rust',
+    description:
+      'AI agent framework written in Rust — simple, fast and extensible infrastructure for running AI agents.',
+    lang: 'Rust',
+    stars: emberStars,
+    url: 'https://github.com/niklasmarderx/Ember',
+    tags: ['agent', 'framework', 'rust'],
+    highlights: [
+      'Composable tool and agent API',
+      'Streaming and non-streaming LLM calls',
+      'Most-forked project on my profile',
     ],
   },
 ];
 
 const projects = [
   {
-    name: 'glow',
+    name: 'ngx-mcp',
     description:
-      'CLI hub connecting the whole AI ecosystem — research, PR review, notes, and semantic memory from one command.',
+      'Angular client library for the Model Context Protocol with Observables and Signals. Published on npm as @niklascoding/ngx-mcp.',
     lang: 'TypeScript',
     stars: 0,
-    url: 'https://github.com/niklasmarderx/glow',
-    tags: ['cli', 'hub'],
+    url: 'https://github.com/niklasmarderx/ngx-mcp',
+    tags: ['angular', 'mcp'],
   },
   {
-    name: 'mind',
+    name: 'rune',
     description:
-      'Local semantic memory for AI tools. Indexes notes with Ollama embeddings, searches by meaning, and exposes an MCP server.',
-    lang: 'TypeScript',
-    stars: 0,
-    url: 'https://github.com/niklasmarderx/mind',
-    tags: ['rag', 'mcp'],
-  },
-  {
-    name: 'context-rs',
-    description:
-      'Rust crate that splits codebases into LLM-friendly context windows so large repositories fit cleanly into model context.',
+      'AI coding agent CLI for Claude in Rust, built on claw-code and extended.',
     lang: 'Rust',
+    stars: runeStars,
+    url: 'https://github.com/niklasmarderx/rune',
+    tags: ['agent', 'cli'],
+  },
+  {
+    name: 'toolbelt',
+    description:
+      'Personal MCP server exposing GitHub, notes and HTTP tools to any AI coding agent.',
+    lang: 'TypeScript',
     stars: 0,
-    url: 'https://github.com/niklasmarderx/context-rs',
-    tags: ['llm', 'rust'],
+    url: 'https://github.com/niklasmarderx/toolbelt',
+    tags: ['mcp', 'server'],
   },
   {
     name: 'TypeCraft',
@@ -134,6 +151,7 @@ const projects = [
       'Typing trainer for programmers with Code Playground, Git/Vim/Regex training, gamification, and PWA support.',
     lang: 'TypeScript',
     stars: typecraftStars,
+    url: 'https://github.com/niklasmarderx/TypeCraft',
     tags: ['pwa', 'learning'],
   },
 ];
